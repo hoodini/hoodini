@@ -39,17 +39,17 @@ I'm Hoodini! Welcome to my GitHub profile.
 
 ### ⭐ Featured Repositories
 
+- 📦 **[fly-high-nyc](https://github.com/hoodini/fly-high-nyc)** - FLY HIGH · New York — be a macaw at golden hour over real NYC. A YUV.AI experience. ⭐ 3
 - 💙 **[yuv-studio](https://github.com/hoodini/yuv-studio)** - The open-source video editor your AI agent can drive. Cut, caption (Hebrew + English), narrate and export in your browser, or let Claude, Codex or Cursor edit live over 51 MCP tools. Local, free, AGPL-3.0. ⭐ 61
 - 💛 **[3d-extracter](https://github.com/hoodini/3d-extracter)** - Chrome extension to extract and download GLB/GLTF 3D model files from websites ⭐ 68
 - 📦 **[catch-up](https://github.com/hoodini/catch-up)** - Tell it what you do, see only what changed for you. Role-based filter for big tech event announcements. Built at the re:Invent 2026 hackathon. ⭐ 1
 - 💙 **[llm-visuals](https://github.com/hoodini/llm-visuals)** - None ⭐ 11
-- 💙 **[whatsapp-public-logan](https://github.com/hoodini/whatsapp-public-logan)** - Open-source WhatsApp bot with AI capabilities - Logan by YUV.AI ⭐ 89
 
 
 ---
 
 <div align="center">
-<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-12 00:15:58 UTC</code></sub>
+<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-13 00:17:25 UTC</code></sub>
 </div>
 
 <!-- DYNAMIC_PROFILE_END -->
