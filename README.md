@@ -15,7 +15,7 @@ I'm Hoodini! Welcome to my GitHub profile.
 <img src="https://img.shields.io/badge/Repos-144-blue?style=for-the-badge&logo=github" alt="Repositories">
 </td>
 <td align="center">
-<img src="https://img.shields.io/badge/Followers-343-blue?style=for-the-badge&logo=github" alt="Followers">
+<img src="https://img.shields.io/badge/Followers-344-blue?style=for-the-badge&logo=github" alt="Followers">
 </td>
 <td align="center">
 <img src="https://img.shields.io/badge/Following-0-blue?style=for-the-badge&logo=github" alt="Following">
@@ -29,18 +29,18 @@ I'm Hoodini! Welcome to my GitHub profile.
 
 ### 🚀 Recent Activity
 
+- ⭐ Starred [hoodini/yuv-studio](https://github.com/hoodini/yuv-studio) - Dec 13
 - 📝 Pushed 0 commit(s) to [hoodini/yuv-studio](https://github.com/hoodini/yuv-studio) - Dec 07
 - 📝 Pushed 0 commit(s) to [hoodini/catch-up](https://github.com/hoodini/catch-up) - Dec 04
 - 📝 Pushed 0 commit(s) to [hoodini/catch-up](https://github.com/hoodini/catch-up) - Dec 04
 - 📝 Pushed 0 commit(s) to [hoodini/catch-up](https://github.com/hoodini/catch-up) - Dec 04
-- 📝 Pushed 0 commit(s) to [hoodini/ai-agents-skills](https://github.com/hoodini/ai-agents-skills) - Nov 29
 
 
 
 ### ⭐ Featured Repositories
 
+- 💙 **[yuv-studio](https://github.com/hoodini/yuv-studio)** - The open-source video editor your AI agent can drive. Cut, caption (Hebrew + English), narrate and export in your browser, or let Claude, Codex or Cursor edit live over 51 MCP tools. Local, free, AGPL-3.0. ⭐ 70
 - 📦 **[fly-high-nyc](https://github.com/hoodini/fly-high-nyc)** - FLY HIGH · New York — be a macaw at golden hour over real NYC. A YUV.AI experience. ⭐ 3
-- 💙 **[yuv-studio](https://github.com/hoodini/yuv-studio)** - The open-source video editor your AI agent can drive. Cut, caption (Hebrew + English), narrate and export in your browser, or let Claude, Codex or Cursor edit live over 51 MCP tools. Local, free, AGPL-3.0. ⭐ 61
 - 💛 **[3d-extracter](https://github.com/hoodini/3d-extracter)** - Chrome extension to extract and download GLB/GLTF 3D model files from websites ⭐ 68
 - 📦 **[catch-up](https://github.com/hoodini/catch-up)** - Tell it what you do, see only what changed for you. Role-based filter for big tech event announcements. Built at the re:Invent 2026 hackathon. ⭐ 1
 - 💙 **[llm-visuals](https://github.com/hoodini/llm-visuals)** - None ⭐ 11
@@ -49,7 +49,7 @@ I'm Hoodini! Welcome to my GitHub profile.
 ---
 
 <div align="center">
-<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-13 00:17:25 UTC</code></sub>
+<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-14 00:17:14 UTC</code></sub>
 </div>
 
 <!-- DYNAMIC_PROFILE_END -->
