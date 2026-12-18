@@ -12,10 +12,10 @@ I'm Hoodini! Welcome to my GitHub profile.
 <table>
 <tr>
 <td align="center">
-<img src="https://img.shields.io/badge/Repos-145-blue?style=for-the-badge&logo=github" alt="Repositories">
+<img src="https://img.shields.io/badge/Repos-146-blue?style=for-the-badge&logo=github" alt="Repositories">
 </td>
 <td align="center">
-<img src="https://img.shields.io/badge/Followers-349-blue?style=for-the-badge&logo=github" alt="Followers">
+<img src="https://img.shields.io/badge/Followers-350-blue?style=for-the-badge&logo=github" alt="Followers">
 </td>
 <td align="center">
 <img src="https://img.shields.io/badge/Following-0-blue?style=for-the-badge&logo=github" alt="Following">
@@ -29,26 +29,26 @@ I'm Hoodini! Welcome to my GitHub profile.
 
 ### 🚀 Recent Activity
 
+- 📝 Pushed 0 commit(s) to [hoodini/holofold](https://github.com/hoodini/holofold) - Dec 16
+- 📝 Pushed 0 commit(s) to [hoodini/yuv-studio](https://github.com/hoodini/yuv-studio) - Dec 17
 - 📝 Pushed 0 commit(s) to [hoodini/yuv-studio](https://github.com/hoodini/yuv-studio) - Dec 16
 - 📝 Pushed 0 commit(s) to [hoodini/whatsapp-public-logan](https://github.com/hoodini/whatsapp-public-logan) - Dec 14
-- ⭐ Starred [hoodini/yuv-studio](https://github.com/hoodini/yuv-studio) - Dec 13
-- 📝 Pushed 0 commit(s) to [hoodini/yuv-studio](https://github.com/hoodini/yuv-studio) - Dec 07
 
 
 
 ### ⭐ Featured Repositories
 
+- 🐍 **[ai-agents-skills](https://github.com/hoodini/ai-agents-skills)** - 🧠 AI Agent Skills Repository - A curated collection of specialized skills for AI coding agents (Claude Code, GitHub Copilot, Cursor, Windsurf). Created by Yuval Avidani using GitHub Copilot via VS Code Insiders. ⭐ 309
+- 💙 **[yuv-studio](https://github.com/hoodini/yuv-studio)** - The open-source video editor your AI agent can drive. Cut, caption (Hebrew + English), narrate and export in your browser, or let Claude, Codex or Cursor edit live over 51 MCP tools. Local, free, AGPL-3.0. ⭐ 82
+- 💙 **[airtype-arena](https://github.com/hoodini/airtype-arena)** - Airtype Arena — Keyboardless video typing decoder & multi-provider AI benchmark arena (English & Hebrew QWERTY)
 - 📦 **[holofold](https://github.com/hoodini/holofold)** - Holograms that stand up out of your iPhone Duo. Eye-tracked 3D figures and photos.
 - 💛 **[3d-extracter](https://github.com/hoodini/3d-extracter)** - Chrome extension to extract and download GLB/GLTF 3D model files from websites ⭐ 70
-- 📦 **[fly-high-nyc](https://github.com/hoodini/fly-high-nyc)** - FLY HIGH · New York — be a macaw at golden hour over real NYC. A YUV.AI experience. ⭐ 4
-- 💙 **[whatsapp-public-logan](https://github.com/hoodini/whatsapp-public-logan)** - Logan - an open-source AI bot that looks after a WhatsApp community: spam removal, daily summaries, Shabbat lock. Runs on WAHA + GOWS. By YUV.AI ⭐ 90
-- 🐍 **[ai-agents-skills](https://github.com/hoodini/ai-agents-skills)** - 🧠 AI Agent Skills Repository - A curated collection of specialized skills for AI coding agents (Claude Code, GitHub Copilot, Cursor, Windsurf). Created by Yuval Avidani using GitHub Copilot via VS Code Insiders. ⭐ 308
 
 
 ---
 
 <div align="center">
-<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-17 00:12:11 UTC</code></sub>
+<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-18 00:12:54 UTC</code></sub>
 </div>
 
 <!-- DYNAMIC_PROFILE_END -->
