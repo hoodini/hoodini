@@ -29,6 +29,7 @@ I'm Hoodini! Welcome to my GitHub profile.
 
 ### 🚀 Recent Activity
 
+- 📝 Pushed 0 commit(s) to [hoodini/yuv-studio](https://github.com/hoodini/yuv-studio) - Dec 21
 - 📝 Pushed 0 commit(s) to [hoodini/yuv-studio](https://github.com/hoodini/yuv-studio) - Dec 18
 - 📝 Pushed 0 commit(s) to [hoodini/yuv-studio](https://github.com/hoodini/yuv-studio) - Dec 17
 - 🎯 Closed an issue in [hoodini/yuv-studio](https://github.com/hoodini/yuv-studio) - Dec 18
@@ -37,17 +38,17 @@ I'm Hoodini! Welcome to my GitHub profile.
 
 ### ⭐ Featured Repositories
 
+- 💛 **[3d-extracter](https://github.com/hoodini/3d-extracter)** - Chrome extension to extract and download GLB/GLTF 3D model files from websites ⭐ 71
+- 💙 **[yuv-studio](https://github.com/hoodini/yuv-studio)** - The open-source video editor your AI agent can drive. Cut, caption (Hebrew + English), narrate and export in your browser, or let Claude, Codex or Cursor edit live over 51 MCP tools. Local, free, AGPL-3.0. ⭐ 85
 - 💙 **[whatsapp-public-logan](https://github.com/hoodini/whatsapp-public-logan)** - Logan - an open-source AI bot that looks after a WhatsApp community: spam removal, daily summaries, Shabbat lock. Runs on WAHA + GOWS. By YUV.AI ⭐ 91
 - 📦 **[yuv-cover-studio](https://github.com/hoodini/yuv-cover-studio)** - YUV Cover Studio — poster-grade social covers: AI cutout in-browser, text behind subject, stretch typography, RTL-first. By @hoodini ⭐ 1
-- 💙 **[yuv-studio](https://github.com/hoodini/yuv-studio)** - The open-source video editor your AI agent can drive. Cut, caption (Hebrew + English), narrate and export in your browser, or let Claude, Codex or Cursor edit live over 51 MCP tools. Local, free, AGPL-3.0. ⭐ 84
 - 🐍 **[ai-agents-skills](https://github.com/hoodini/ai-agents-skills)** - 🧠 AI Agent Skills Repository - A curated collection of specialized skills for AI coding agents (Claude Code, GitHub Copilot, Cursor, Windsurf). Created by Yuval Avidani using GitHub Copilot via VS Code Insiders. ⭐ 309
-- 💙 **[airtype-arena](https://github.com/hoodini/airtype-arena)** - Airtype Arena — Keyboardless video typing decoder & multi-provider AI benchmark arena (English & Hebrew QWERTY)
 
 
 ---
 
 <div align="center">
-<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-21 00:12:52 UTC</code></sub>
+<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-22 00:12:40 UTC</code></sub>
 </div>
 
 <!-- DYNAMIC_PROFILE_END -->
