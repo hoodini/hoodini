@@ -65,7 +65,7 @@ Every script reads this file; nothing is hidden in code. Paths are relative to t
 - **Never edit gfx PNGs by hand.** Change `props` and re-run `prep_gfx.py`; only changed jobs re-render.
 - **Kinds:**
   - `video` (default): cover-fit and anchored;
-  - `screen`: the night stage plus zooms;
+  - `screen`: the studio stage plus zooms;
   - `card3d`: a 3D screenshot card;
   - `parallax`: needs `depth`.
   - Images (`.png`, `.jpg`, `.jpeg`, `.webp`) used as `video` get a static cover-fit; add `zoom` for a Ken Burns push.
