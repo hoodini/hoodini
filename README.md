@@ -12,7 +12,7 @@ I'm Hoodini! Welcome to my GitHub profile.
 <table>
 <tr>
 <td align="center">
-<img src="https://img.shields.io/badge/Repos-146-blue?style=for-the-badge&logo=github" alt="Repositories">
+<img src="https://img.shields.io/badge/Repos-148-blue?style=for-the-badge&logo=github" alt="Repositories">
 </td>
 <td align="center">
 <img src="https://img.shields.io/badge/Followers-350-blue?style=for-the-badge&logo=github" alt="Followers">
@@ -38,17 +38,17 @@ I'm Hoodini! Welcome to my GitHub profile.
 
 ### ⭐ Featured Repositories
 
-- 💛 **[3d-extracter](https://github.com/hoodini/3d-extracter)** - Chrome extension to extract and download GLB/GLTF 3D model files from websites ⭐ 71
-- 💙 **[yuv-studio](https://github.com/hoodini/yuv-studio)** - The open-source video editor your AI agent can drive. Cut, caption (Hebrew + English), narrate and export in your browser, or let Claude, Codex or Cursor edit live over 51 MCP tools. Local, free, AGPL-3.0. ⭐ 85
-- 💙 **[whatsapp-public-logan](https://github.com/hoodini/whatsapp-public-logan)** - Logan - an open-source AI bot that looks after a WhatsApp community: spam removal, daily summaries, Shabbat lock. Runs on WAHA + GOWS. By YUV.AI ⭐ 91
-- 📦 **[yuv-cover-studio](https://github.com/hoodini/yuv-cover-studio)** - YUV Cover Studio — poster-grade social covers: AI cutout in-browser, text behind subject, stretch typography, RTL-first. By @hoodini ⭐ 1
-- 🐍 **[ai-agents-skills](https://github.com/hoodini/ai-agents-skills)** - 🧠 AI Agent Skills Repository - A curated collection of specialized skills for AI coding agents (Claude Code, GitHub Copilot, Cursor, Windsurf). Created by Yuval Avidani using GitHub Copilot via VS Code Insiders. ⭐ 309
+- 📦 **[ori-kaduri](https://github.com/hoodini/ori-kaduri)** - Ori Kaduri: a 3D site for a round desk assistant concept, by Yuval Avidani (YUV.AI)
+- 📦 **[meal-halev](https://github.com/hoodini/meal-halev)** - Above the Heart: a 3D scroll story site for a concept pendant, by Yuval Avidani (YUV.AI)
+- 🐍 **[ai-agents-skills](https://github.com/hoodini/ai-agents-skills)** - 🧠 AI Agent Skills Repository - A curated collection of specialized skills for AI coding agents (Claude Code, GitHub Copilot, Cursor, Windsurf). Created by Yuval Avidani using GitHub Copilot via VS Code Insiders. ⭐ 311
+- 💛 **[3d-extracter](https://github.com/hoodini/3d-extracter)** - Chrome extension to extract and download GLB/GLTF 3D model files from websites ⭐ 72
+- 💙 **[yuv-studio](https://github.com/hoodini/yuv-studio)** - The open-source video editor your AI agent can drive. Cut, caption (Hebrew + English), narrate and export in your browser, or let Claude, Codex or Cursor edit live over 51 MCP tools. Local, free, AGPL-3.0. ⭐ 86
 
 
 ---
 
 <div align="center">
-<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-22 00:12:40 UTC</code></sub>
+<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-23 00:12:29 UTC</code></sub>
 </div>
 
 <!-- DYNAMIC_PROFILE_END -->
