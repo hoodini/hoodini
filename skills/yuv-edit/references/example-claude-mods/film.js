@@ -1,32 +1,44 @@
 /* =====================================================================
    "יש לי תאריך עברי בתוך Claude Code" — Yuval's real footage, edited as ONE kit film (yuv-edit v2).
-   The footage is a plate drawn inside seek(t): screen recording on the Phoenix Ink night stage, face full-bleed.
+   The footage is a plate drawn inside seek(t): screen recording on the black studio stage, face full-bleed.
    Plates change SHAPE between screen and face (panel <-> full frame), screen jump cuts PUSH, face jump cuts PUNCH.
    B-roll is drawn in code and explains exactly what is being said (status line, mod types, zmanim, tokens, API).
    Every event hangs on a spoken word (data.json anchors, output time). 60 fps, 6-subframe motion blur.
    ===================================================================== */
-import { clamp, lerp, inv, out3, in3, io3, spring, sk, rgba, INK, FT, rr, rrc, circle, nightSky, markerPaint, gradPaint, mountFilm, rnd } from '../../src/core.js';
-import { card, neonRing, slamWords, popType, GLOW } from '../../src/ui.js';
+import { clamp, lerp, inv, out3, in3, io3, spring, sk, rgba, FT as KIT_FT, rr, rrc, circle, gradPaint, mountFilm, rnd } from '../../src/core.js';
+import { card as kitCard, neonRing as kitRing, slamWords, popType } from '../../src/ui.js';
 import D from './data.json';
 import RECT from './rects.json';
 import { drawPersp, worldOf, toScreen } from './persp.js';   // real 3D perspective (WebGL quad + depth of field)   // DOM rects of the real pages (device px), captured with the screenshots
 
 const A = D.A, B = D.B, DUR = D.DUR, W1 = 1920, H1 = 1080;
-const WHITE = '#FFFFFF', GOLD = INK.gold, PINK = INK.pink, NIGHT = INK.night, NIGHT2 = INK.night2, NIGHT3 = INK.night3;
-const Q = new URLSearchParams(location.search);
-const FRAMES = Q.get('frames') || 'file:///home/user/edit_yuv/v2/frames/';
-const MATTES = Q.get('mattes') || 'file:///home/user/edit_yuv/v2/mattes/';
-// Yuval prefers the light edition: Paper/Cloud stage with soft pink / violet / orange glows (29.10.2026)
-function paperSky(x, W, H, t = 0, { side = 'right' } = {}) {
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, INK.cloud); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const glow = (cx, cy, r, c) => { const q = x.createRadialGradient(cx, cy, 0, cx, cy, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, W, H); };
-  const sx = side === 'left' ? 0.22 : 0.78;
-  glow(W * sx, H * 0.42, Math.max(W, H) * 0.45, 'rgba(255,46,160,.10)');
-  glow(W * (1 - sx), H * 0.15, Math.max(W, H) * 0.38, 'rgba(139,108,255,.09)');
-  glow(W * 0.5, H * 1.15, Math.max(W, H) * 0.6, 'rgba(255,143,58,.10)');
-  for (let i = 0; i < 70; i++) { const px = rnd(i) * W, py = rnd(i + 99) * H, a = 0.10 + 0.08 * Math.sin(t * 1.2 + i * 2.1); x.fillStyle = `rgba(255,46,160,${a.toFixed(3)})`; x.beginPath(); x.arc(px, py, 1.6, 0, 7); x.fill(); }
+const WHITE = '#FFFFFF';
+/* ---------------- Neon Studio (yuv-design-system, v5): the only colours and faces in this film ----------------
+   The kit's own INK / GLOW / nightSky are an older look, so the film brings its own. Black stage, cyan and
+   violet-blue light, dark panels, white type, one gradient word per headline. No pink, no gold, no light stage. */
+const INK = { ink: '#FFFFFF', ink2: '#B9B9C9', dark: '#0E0E14', bg: '#08080C', panel: '#14141B', panel2: '#1D1D26', line: 'rgba(255,255,255,.14)',
+  violet: '#4645AA', violet2: '#7A6BFF', cyan: '#17BCCF', cyan2: '#5DE1EE' };
+const NEON = [INK.cyan, INK.violet2], GLOW = [INK.cyan, INK.violet2, INK.violet, INK.cyan2, INK.cyan];
+const FT = { ...KIT_FT, he: s => `700 ${s * 0.72}px Assistant, sans-serif`, en: s => `500 ${s * 0.78}px "Inter Tight", Assistant, sans-serif` };
+const loadLook = async () => {   // Inter Tight is not among the kit's faces
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&display=swap';
+  await new Promise(r => { l.onload = l.onerror = r; document.head.appendChild(l); });
+  await document.fonts.load('500 60px "Inter Tight"', 'Aa1');
+};
+const neonRing = (x, cx, cy, w, h, r, a, o = {}) => kitRing(x, cx, cy, w, h, r, a, { stops: GLOW, ...o });
+const card = (x, cx, cy, w, h, r, o = {}) => kitCard(x, cx, cy, w, h, r, { fill: INK.panel, stroke: INK.line, ...o,  });
+function stage(x, W, H, t = 0, { side = 'right' } = {}) {   // black studio, cyan light on one side, violet on the other, violet-blue from below
+  x.fillStyle = INK.bg; x.fillRect(0, 0, W, H);
+  const M = Math.max(W, H), sx = side === 'left' ? 0.2 : 0.8, k = 1 + 0.06 * Math.sin(t * 0.5);
+  const glow = (cx, cy, r, c, a) => { const q = x.createRadialGradient(cx, cy, 0, cx, cy, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(1, `rgba(${c},0)`); x.fillStyle = q; x.fillRect(0, 0, W, H); };
+  glow(W * sx, H * 0.18, M * 0.42, '23,188,207', 0.16 * k);
+  glow(W * (1 - sx), H * 0.36, M * 0.42, '122,107,255', 0.2);
+  glow(W * 0.5, H * 1.12, M * 0.6, '42,34,150', 0.75);
 }
-// the glow ring (Yuval: "more of that glow, it's stunning"): conic glow stops, soft halo from stacked strokes
+const Q = new URLSearchParams(location.search);
+const FRAMES = Q.get('frames') || './media/frames/';
+const MATTES = Q.get('mattes') || './media/mattes/';
+// the glow ring (Yuval: "more of that glow"): conic stops, a soft halo from stacked strokes
 function softRing(x, cx, cy, w, h, r, t, power = 1) {
   if (w < 2 || h < 2 || power <= 0.01) return;
   const g = x.createConicGradient(t * 0.9, cx, cy); GLOW.forEach((c, i) => g.addColorStop(i / (GLOW.length - 1), c));
@@ -36,7 +48,7 @@ function softRing(x, cx, cy, w, h, r, t, power = 1) {
 }
 const DEG = Math.PI / 180;
 function polyPath(x, P) { x.beginPath(); P.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); }
-function shadowPoly(x, P, a = 0.24) { x.save(); x.shadowColor = `rgba(255,46,160,${a})`; x.shadowBlur = 90; x.shadowOffsetY = 40; polyPath(x, P); x.fillStyle = 'rgba(255,255,255,.98)'; x.fill(); x.restore(); }
+function shadowPoly(x, P) { x.save(); polyPath(x, P); x.fillStyle = INK.panel; x.fill(); x.restore(); }
 function glowPoly(x, P, t, power = 1) {   // the glow ring, following the card in perspective
   const cx = P.reduce((s, p) => s + p[0], 0) / 4, cy = P.reduce((s, p) => s + p[1], 0) / 4, g = x.createConicGradient(t * 0.9, cx, cy);
   GLOW.forEach((c, i) => g.addColorStop(i / (GLOW.length - 1), c));
@@ -61,7 +73,7 @@ const PL = D.plates;
 function plateAt(t) { let lo = 0, hi = PL.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (PL[m].t0 <= t) lo = m; else hi = m - 1; } return lo; }
 const srcIdx = (p, t) => clamp(Math.round((p.in + clamp(t - p.t0, 0, p.dur)) * 30), Math.round(p.in * 30), Math.min(5423, Math.round((p.in + p.dur) * 30) - 1));  // 5423 = last decodable source frame
 const AVATAR = 5372;   // frame where Yuval looks straight into the lens (picked from a grid of the last 4 s)
-const WEB = Q.get('web') || 'file:///home/user/edit_yuv/v2/web/';
+const WEB = Q.get('web') || './media/web/';
 const PAGES = ['changelog', 'pricing', 'plugins', 'statusline', 'download', 'skills'];
 // licensed Mixkit atmosphere shots (#46635 code in glasses, #43527 RGB keyboard), 30 fps frames
 const STOCK = [{ id: 's46635', a: A.hot - 3.4, b: A.lt - 0.2 }, { id: 's43527', a: A.pray_end + 0.1, b: A.tokens - 0.3 }];
@@ -159,7 +171,7 @@ function plate(x, t) {
   const tl = plateTilt(t), pushing = p.cut && k > 0 && PL[k - 1].kind === 'screen' && t - p.t0 < 0.32;
   if (p.kind === 'screen' && !pushing && Math.abs(R.w - PANEL.w) < 1 && Math.abs(R.h - PANEL.h) < 1 && (Math.abs(tl.ry) > 0.05 || Math.abs(tl.rx) > 0.05)) {
     scx.setTransform(1, 0, 0, 1, 0, 0); scx.clearRect(0, 0, PANEL.w, PANEL.h);
-    scx.save(); rr(scx, 0, 0, PANEL.w, PANEL.h, PANEL.r); scx.clip(); scx.fillStyle = NIGHT; scx.fillRect(0, 0, PANEL.w, PANEL.h);
+    scx.save(); rr(scx, 0, 0, PANEL.w, PANEL.h, PANEL.r); scx.clip(); scx.fillStyle = INK.panel; scx.fillRect(0, 0, PANEL.w, PANEL.h);
     drawSource(scx, p, t, { cx: PANEL.w / 2, cy: PANEL.h / 2, w: PANEL.w, h: PANEL.h, r: 0 }); scx.restore();
     const q = { cx: R.cx, cy: R.cy, w: PANEL.w, h: PANEL.h, rx: tl.rx * DEG, ry: tl.ry * DEG, push: tl.push, dof: 2.2 };
     const P = [[-q.w / 2, -q.h / 2], [q.w / 2, -q.h / 2], [q.w / 2, q.h / 2], [-q.w / 2, q.h / 2]].map(([a2, b2]) => toScreen(worldOf(q, a2, b2)));
@@ -167,7 +179,7 @@ function plate(x, t) {
     return;
   }
   if (R.w < W1 - 1 || R.h < H1 - 1) {   // a card on the stage: deep night shadow + thin rim
-    card(x, R.cx, R.cy, R.w, R.h, R.r, { fill: NIGHT, shadow: 'rgba(255,46,160,.22)', depth: 0.9 });
+    card(x, R.cx, R.cy, R.w, R.h, R.r, { fill: INK.panel, depth: 0.9 });
     softRing(x, R.cx, R.cy, R.w, R.h, R.r, t, 0.55 + 0.25 * beatPulse(t));
   }
   x.save(); rrc(x, R.cx, R.cy, R.w, R.h, R.r); x.clip();
@@ -194,50 +206,54 @@ function subjectOver(x, t) {
 
 /* ---------------- shared UI pieces ---------------- */
 const DATE = 'כ״ד בחשון תשפ״ז';
-function headline(x, t, words, times, tOut, opt = {}) {
-  slamWords(x, t, words, 960, opt.y ?? 150, opt.size ?? 120, opt.ltr ? FT.en : FT.he, opt.color ?? INK.ink, times, tOut,
-    { right: opt.right ?? 1800, maxW: opt.maxW ?? 1500, marker: opt.marker != null ? { i: opt.marker, paint: GOLD } : null, ltr: opt.ltr });
+function headline(x, t, words, times, tOut, opt = {}) {   // white words; opt.marker = the ONE word in the neon gradient
+  const f = opt.ltr ? FT.en : FT.he, right = opt.right ?? 1800, maxW = opt.maxW ?? 1500; let size = opt.size ?? 120;
+  x.save(); x.font = f(size); let ws = words.map(w => x.measureText(w).width); const all = () => ws.reduce((a, b) => a + b, 0) + size * 0.3 * (words.length - 1);
+  if (all() > maxW) { const k = maxW / all(); size *= k; ws = ws.map(w => w * k); } x.restore();
+  let pos = opt.ltr ? right - all() : right;
+  const colors = words.map((w, i) => { const l = opt.ltr ? pos : pos - ws[i]; pos += (opt.ltr ? 1 : -1) * (ws[i] + size * 0.3); return i === opt.marker ? gradPaint(x, l, 0, l + ws[i], 0, NEON) : INK.ink; });
+  slamWords(x, t, words, 960, opt.y ?? 150, size, f, INK.ink, times, tOut, { right, colors, ltr: opt.ltr });
 }
 function mono(x, s, w = 600) { x.font = `${w} ${s}px "JetBrains Mono", monospace`; }
 function terminal(x, cx, cy, w, h, t, opt = {}) {   // a Claude Code window drawn in code
-  card(x, cx, cy, w, h, 34, { fill: '#0B0A1F', shadow: 'rgba(255,46,160,.22)', depth: 1, stroke: 'rgba(255,255,255,.12)' });
+  card(x, cx, cy, w, h, 34, { fill: INK.panel, depth: 1, stroke: 'rgba(255,255,255,.12)' });
   if (opt.glow !== false) softRing(x, cx, cy, w, h, 34, t, 0.5 + 0.3 * beatPulse(t));
   x.save(); rrc(x, cx, cy, w, h, 34); x.clip();
   const L = cx - w / 2, T = cy - h / 2;
-  x.fillStyle = '#14123A'; x.fillRect(L, T, w, 56);
-  ['#FF5F57', '#FEBC2E', '#28C840'].forEach((c, i) => { circle(x, L + 34 + i * 26, T + 28, 8); x.fillStyle = c; x.fill(); });
-  mono(x, 22, 500); x.fillStyle = INK.onNight3; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText(opt.title || 'Claude Code', L + 120, T + 36);
+  x.fillStyle = INK.panel2; x.fillRect(L, T, w, 56);
+  ['#3A3A48', '#3A3A48', '#3A3A48'].forEach((c, i) => { circle(x, L + 34 + i * 26, T + 28, 8); x.fillStyle = c; x.fill(); });
+  mono(x, 22, 500); x.fillStyle = INK.ink2; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText(opt.title || 'Claude Code', L + 120, T + 36);
   mono(x, 24, 500);
-  (opt.lines || []).forEach((ln, i) => { x.fillStyle = ln[1] || 'rgba(207,205,235,.55)'; x.fillText(ln[0], L + 44, T + 110 + i * 42); });
+  (opt.lines || []).forEach((ln, i) => { x.fillStyle = ln[1] || 'rgba(185,185,201,.55)'; x.fillText(ln[0], L + 44, T + 110 + i * 42); });
   x.restore();
 }
 function statusBar(x, L, T, w, h, t, items) {   // the status line under the prompt
   x.save(); rr(x, L, T, w, h, h / 2); x.fillStyle = 'rgba(255,255,255,.06)'; x.fill();
-  mono(x, 24, 600); x.direction = 'ltr'; x.textAlign = 'left'; x.fillStyle = '#7CE3A1'; x.fillText('▸▸ auto mode on', L + 26, T + h / 2 + 8);
-  x.fillStyle = 'rgba(207,205,235,.6)'; x.fillText('(shift+tab to cycle)', L + 270, T + h / 2 + 8);
+  mono(x, 24, 600); x.direction = 'ltr'; x.textAlign = 'left'; x.fillStyle = INK.cyan2; x.fillText('▸▸ auto mode on', L + 26, T + h / 2 + 8);
+  x.fillStyle = 'rgba(185,185,201,.6)'; x.fillText('(shift+tab to cycle)', L + 270, T + h / 2 + 8);
   let xr = L + w - 26;
   for (const it of items) xr = it(xr, T + h / 2) - 22;
   x.restore();
 }
-// a gold-marked RTL chip that types in (the Hebrew date, the zmanim, ...)
-function goldChip(x, t, t0, xr, cy, text, size = 30) {
+// an RTL chip on violet that types in (the Hebrew date, the zmanim, ...)
+function dateChip(x, t, t0, xr, cy, text, size = 30) {
   const s = pop(t, t0, 22, 0.5); if (s <= 0.01) return xr;
   x.save(); x.font = FT.textB(size); x.direction = 'rtl'; const tw = x.measureText(text).width, w = tw + 40, h = size * 1.5;
   x.translate(xr - w / 2, cy); x.scale(s, s);
-  rrc(x, 0, 0, w, h, 12); x.fillStyle = markerPaint(x, GOLD, -h / 2, h); x.fill();
+  rrc(x, 0, 0, w, h, 12); x.fillStyle = INK.violet; x.fill();
   x.restore();
   const times = Array.from(text).map((_, i) => t0 + 0.1 + i * 0.035);
   popType(x, t, text, xr - 20, cy + size * 0.36, FT.textB, size, INK.ink, times);
   return xr - w;
 }
-function chip(x, t, t0, cx, cy, text, opt = {}) {   // Phoenix Ink chip: pink wash, deep pink text
+function chip(x, t, t0, cx, cy, text, opt = {}) {   // a dark pill, cyan text
   const s = pop(t, t0, 20, 0.5) * (opt.out != null ? 1 - in3(inv(opt.out, opt.out + 0.2, t)) : 1); if (s <= 0.01) return;
   const he = /[֐-׿]/.test(text), f = he ? FT.textB(opt.size || 30) : `700 ${opt.size || 28}px "JetBrains Mono", monospace`;
   x.save(); x.font = f; const tw = x.measureText(text).width, w = tw + 56, h = (opt.size || 30) * 1.9;
   x.translate(cx, cy); x.scale(s, s);
   if (opt.glow) neonRing(x, 0, 0, w, h, h / 2, t * 1.05, { lw: 3, glow: 14, power: 0.6 + 0.4 * beatPulse(t) });
-  rrc(x, 0, 0, w, h, h / 2); x.fillStyle = opt.fill || INK.pinkWash; x.fill(); x.lineWidth = 2; x.strokeStyle = INK.pinkLine || '#F7DCEB'; x.stroke();
-  x.fillStyle = opt.ink || INK.pinkDeep; x.textAlign = 'center'; x.direction = he ? 'rtl' : 'ltr'; x.fillText(text, 0, (opt.size || 30) * 0.36);
+  rrc(x, 0, 0, w, h, h / 2); x.fillStyle = opt.fill || INK.panel2; x.fill(); x.lineWidth = 2; x.strokeStyle = INK.line; x.stroke();
+  x.fillStyle = opt.ink || INK.cyan2; x.textAlign = 'center'; x.direction = he ? 'rtl' : 'ltr'; x.fillText(text, 0, (opt.size || 30) * 0.36);
   x.restore();
 }
 function codeChip(x, t, t0, tOut, cx, cy, text, prompt = '$') {   // a command as typed, night glass, caret
@@ -245,11 +261,11 @@ function codeChip(x, t, t0, tOut, cx, cy, text, prompt = '$') {   // a command a
   mono(x, 46, 600); x.direction = 'ltr';
   const full = prompt + ' ' + text, w = x.measureText(full).width + 90, h = 100;
   x.save(); x.translate(cx, cy); x.scale(s, s);
-  softRing(x, 0, 0, w, h, 34, t, 0.8); card(x, 0, 0, w, h, 34, { fill: 'rgba(20,18,58,.96)', shadow: 'rgba(255,46,160,.25)', depth: 0.8, stroke: 'rgba(255,255,255,.16)' });
-  x.textAlign = 'left'; x.fillStyle = PINK; x.fillText(prompt, -w / 2 + 45, 16);
+  softRing(x, 0, 0, w, h, 34, t, 0.8); card(x, 0, 0, w, h, 34, { fill: 'rgba(20,20,27,.96)', depth: 0.8, stroke: 'rgba(255,255,255,.16)' });
+  x.textAlign = 'left'; x.fillStyle = INK.cyan2; x.fillText(prompt, -w / 2 + 45, 16);
   const pw = x.measureText(prompt + ' ').width, n = clamp(Math.floor((t - t0 - 0.15) / 0.045), 0, text.length);
   x.fillStyle = WHITE; x.fillText(text.slice(0, n), -w / 2 + 45 + pw, 16);
-  if (n < text.length || Math.floor(t * 2.5) % 2 === 0) { const cw = x.measureText(text.slice(0, n)).width; x.fillStyle = INK.goldFlat; x.fillRect(-w / 2 + 49 + pw + cw, -22, 5, 48); }
+  if (n < text.length || Math.floor(t * 2.5) % 2 === 0) { const cw = x.measureText(text.slice(0, n)).width; x.fillStyle = INK.cyan2; x.fillRect(-w / 2 + 49 + pw + cw, -22, 5, 48); }
   x.restore();
 }
 // a full-frame scene that grows out of a seed rect and contracts back into it (shape change, never a fade)
@@ -269,11 +285,11 @@ function scene(x, t, a, b, seed, fn, opt = {}) {
 // HOOK: the status line with the Hebrew date, then it hands over to the real screen
 function hook(x, t) {
   scene(x, t, -1, A.hook_end - 0.35, PANEL, (x, t) => {
-    paperSky(x, W1, H1, t, { side: 'right' });
+    stage(x, W1, H1, t, { side: 'right' });
     const push = 1 + 0.05 * clamp(t / A.hook_end);
     x.save(); x.translate(960, 560); x.scale(push, push); x.translate(-960, -560);
     terminal(x, 960, 560, 1300, 560, t, { title: 'Claude Code · v2.1.289', lines: [['● It passed validation. Next I\'m writing a test.'], ['● Both tests pass. Last step is a type-check.'], ['  Ran 3 shell commands'], ['> /plugin-authoring', '#FFFFFF']] });
-    let XR = 0; statusBar(x, 340, 740, 1240, 62, t, [xr => (XR = xr, goldChip(x, t, A.hook_date, xr, 771, DATE, 30))]);
+    let XR = 0; statusBar(x, 340, 740, 1240, 62, t, [xr => (XR = xr, dateChip(x, t, A.hook_date, xr, 771, DATE, 30))]);
     x.font = FT.textB(30); const dw = x.measureText(DATE).width + 40;          // the ring sits exactly on the date chip
     if (t > A.hook_date) neonRing(x, XR - dw / 2, 771, dw + 26, 62, 22, t * 1.2, { lw: 3, glow: 16, power: (0.5 + 0.5 * beatPulse(t)) * clamp(spring(t - A.hook_date - 0.15, 9, 0.9), 0, 1) });
     x.restore();
@@ -281,11 +297,11 @@ function hook(x, t) {
     headline(x, t, ['תאריך', 'עברי', 'בתוך', 'Claude Code'], [A.hook_date, A.hook_date + 0.3, A.hook_inside, A.hook_inside + 0.25], A.hook_end - 0.6, { y: 190, size: 120, marker: 1 });
   });
 }
-// MOD: pink punch page, giant MOD
+// MOD: punch page, giant MOD
 function modPage(x, t) {
   const a = A.mod - 0.12, b = PL[3].t0 - 0.05;
   scene(x, t, a, b, { cx: 960, cy: 540, w: 40, h: 40, r: 20 }, (x, t) => {
-    x.fillStyle = PINK; x.fillRect(0, 0, W1, H1);
+    stage(x, W1, H1, t, { side: 'left' });
     const s = pop(t, a, 18, 0.5);
     x.save(); x.font = FT.en(420); x.textAlign = 'center'; x.direction = 'ltr'; x.fillStyle = 'rgba(255,255,255,.16)';
     x.translate(960, 640); x.scale(s, s); x.fillText('MOD', 0, 0); x.restore();
@@ -297,9 +313,9 @@ function modPage(x, t) {
 function whatChapter(x, t) {
   const a = A.what - 0.08, b = A.face_start + 0.05;
   scene(x, t, a, b, PANEL, (x, t) => {
-    paperSky(x, W1, H1, t, { side: 'left' });
-    x.save(); x.font = FT.en(520); x.fillStyle = 'rgba(255,46,160,.07)'; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText('01', 40, 760); x.restore();
-    mono(x, 30, 700); x.fillStyle = INK.pinkDeep; x.direction = 'ltr'; x.textAlign = 'right'; x.fillText('01 · MODS', 1800, 380);
+    stage(x, W1, H1, t, { side: 'left' });
+    x.save(); x.font = FT.en(520); x.fillStyle = 'rgba(122,107,255,.07)'; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText('01', 40, 760); x.restore();
+    mono(x, 30, 700); x.fillStyle = INK.cyan2; x.direction = 'ltr'; x.textAlign = 'right'; x.fillText('01 · MODS', 1800, 380);
     headline(x, t, ['מה', 'זה', 'מוד?'], [a + 0.05, a + 0.2, a + 0.35], null, { y: 600, size: 230, marker: 2 });
   }, { w: 12 });
 }
@@ -308,15 +324,15 @@ const TOOLS = ['GitHub', 'Slack', 'Gmail', 'Drive', 'Web'];
 function miniUI(x, t, cx, cy, w, h, on) {   // the parts a mod adds to Claude's own window
   const u = clamp(on, 0, 1); if (u <= 0.01) return;
   const L = cx - w / 2, T = cy - h / 2;
-  x.save(); rr(x, L + 18, T + 70, w * 0.3 * u, h - 150, 14); x.fillStyle = 'rgba(93,228,233,.22)'; x.fill(); x.restore();
+  x.save(); rr(x, L + 18, T + 70, w * 0.3 * u, h - 150, 14); x.fillStyle = 'rgba(93,225,238,.22)'; x.fill(); x.restore();
   x.save(); rr(x, L + 18, T + h - 62, (w - 36) * u, 40, 20); x.fillStyle = 'rgba(255,255,255,.10)'; x.fill(); x.restore();
-  if (u > 0.6) { x.save(); rr(x, L + w - 190, T + 74, 170, 52, 16); x.fillStyle = WHITE; x.fill(); x.fillStyle = '#28C840'; circle(x, L + w - 166, T + 100, 9); x.fill(); x.restore(); }
-  x.save(); rr(x, L + w - 230, T + h - 56, 200, 28, 10); x.fillStyle = markerPaint(x, GOLD, T + h - 56, 28); x.globalAlpha = u; x.fill(); x.restore();
+  if (u > 0.6) { x.save(); rr(x, L + w - 190, T + 74, 170, 52, 16); x.fillStyle = INK.panel; x.fill(); x.fillStyle = INK.cyan; circle(x, L + w - 166, T + 100, 9); x.fill(); x.restore(); }
+  x.save(); rr(x, L + w - 230, T + h - 56, 200, 28, 10); x.fillStyle = INK.violet; x.globalAlpha = u; x.fill(); x.restore();
 }
 function lab(x, t) {
   const a = A.eq_end - 0.15, b = A.types_end;
   scene(x, t, a, b, SPLIT, (x, t) => {
-    paperSky(x, W1, H1, t, { side: 'right' });
+    stage(x, W1, H1, t, { side: 'right' });
     const ph2 = clamp(spring(t - (A.live - 0.5), 8, 0.9), 0, 1.02);        // 0 = plugin vs mod, 1 = examples
     // ----- phase 1: two columns (RTL: plugin first, on the right) -----
     if (ph2 < 0.98) {
@@ -332,14 +348,14 @@ function lab(x, t) {
           const k = clamp(spring(t - A.tools - i * 0.12, 10, 0.75), 0, 1.05), ang = -Math.PI * 0.9 + i * Math.PI * 0.45;
           if (k <= 0.01) return;
           const r0 = 200, r1 = 200 + 190 * k, cx = 1390 + Math.cos(ang) * r1 * 1.25, cy = 620 + Math.sin(ang) * r1 * 0.62;   // flattened arc: every chip stays above the caption band
-          x.save(); x.strokeStyle = INK.pink; x.lineWidth = 4; x.setLineDash([2, 12]); x.lineCap = 'round';
+          x.save(); x.strokeStyle = INK.cyan; x.lineWidth = 4; x.setLineDash([2, 12]); x.lineCap = 'round';
           x.beginPath(); x.moveTo(1390 + Math.cos(ang) * r0 * 1.05, 620 + Math.sin(ang) * r0 * 0.7); x.lineTo(cx, cy); x.stroke(); x.restore();
-          chip(x, t, A.tools + i * 0.12, cx, cy, tl, { size: 26, fill: WHITE, ink: INK.ink });
+          chip(x, t, A.tools + i * 0.12, cx, cy, tl, { size: 26, fill: INK.panel, ink: INK.ink });
         });
       }
       x.restore();
       // divider
-      x.save(); x.globalAlpha = 1 - out; x.strokeStyle = INK.line || '#ECEAF4'; x.lineWidth = 3; x.beginPath(); x.moveTo(960, 230); x.lineTo(960, 900); x.stroke(); x.restore();
+      x.save(); x.globalAlpha = 1 - out; x.strokeStyle = INK.line; x.lineWidth = 3; x.beginPath(); x.moveTo(960, 230); x.lineTo(960, 900); x.stroke(); x.restore();
     }
     // MOD column: its window is the shared element that becomes the big examples window
     const sM = pop(t, A.mods_in - 0.1, 16, 0.6);
@@ -358,7 +374,7 @@ function lab(x, t) {
     if (ph2 < 0.5) {
       const k = clamp(spring(t - A.mods_in - 0.3, 9, 0.8), 0, 1) * (1 - ph2 * 2);
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => { const ox = cx + dx * (w / 2 + 90 - 40 * k), oy = cy + dy * (h / 2 + 60 - 25 * k);
-        x.save(); x.globalAlpha = k; x.strokeStyle = INK.pink; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(ox, oy); x.lineTo(ox - dx * 50, oy - dy * 35); x.stroke(); x.restore(); });
+        x.save(); x.globalAlpha = k; x.strokeStyle = INK.cyan; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(ox, oy); x.lineTo(ox - dx * 50, oy - dy * 35); x.stroke(); x.restore(); });
       miniUI(x, t, cx, cy, w, h, spring(t - A.mods_in - 0.5, 8, 0.9));
       if (t > A.faces) softRing(x, cx, cy, w + 20, h + 20, 40, t, 1.2);    // "the face of Claude"
     }
@@ -377,17 +393,17 @@ function lab(x, t) {
         const k = clamp(spring(t - p.t0, 12, 0.7), 0, 1.02) * ex; if (k <= 0.01) return;
         const [X, Y, PW, PH] = p.r;
         x.save();
-        if (p.k === 'live') { rr(x, X, Y, PW * k, PH, 18); x.fillStyle = '#1D1B4E'; x.fill(); x.clip(); mono(x, 26, 600); x.fillStyle = INK.cyan; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText('LIVE · tool calls', X + 22, Y + 44);
+        if (p.k === 'live') { rr(x, X, Y, PW * k, PH, 18); x.fillStyle = INK.panel2; x.fill(); x.clip(); mono(x, 26, 600); x.fillStyle = INK.cyan; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText('LIVE · tool calls', X + 22, Y + 44);
           ['Read  plugin.json', 'Bash  mkdir hooks', 'Edit  statusline.js', 'Bash  npm test', 'Read  hebcal.js', 'Edit  hint.js'].forEach((s2, j) => { const on = t > p.t0 + 0.4 + j * 0.45; x.fillStyle = on ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.18)'; x.fillText(s2, X + 22, Y + 100 + j * 52); }); }
-        if (p.k === 'status') { rr(x, X, Y, PW * k, PH, PH / 2); x.fillStyle = 'rgba(255,255,255,.12)'; x.fill(); x.clip(); mono(x, 26, 700); x.direction = 'ltr'; x.textAlign = 'left'; x.fillStyle = '#7CE3A1'; x.fillText('▸▸ Opus 5.5', X + 26, Y + 37); x.fillStyle = INK.onNight2; x.fillText('ctx 31%', X + 230, Y + 37); }
+        if (p.k === 'status') { rr(x, X, Y, PW * k, PH, PH / 2); x.fillStyle = 'rgba(255,255,255,.12)'; x.fill(); x.clip(); mono(x, 26, 700); x.direction = 'ltr'; x.textAlign = 'left'; x.fillStyle = INK.cyan2; x.fillText('▸▸ Opus 5.5', X + 26, Y + 37); x.fillStyle = INK.ink2; x.fillText('ctx 31%', X + 230, Y + 37); }
         x.restore();
-        if (p.k === 'status' && k > 0.5) goldChip(x, t, p.t0 + 0.2, X + PW - 20, Y + PH / 2, DATE, 28);
-        if (p.k === 'toast') { const s3 = pop(t, p.t0, 20, 0.5) * ex; if (s3 > 0.01) { x.save(); x.translate(X + PW / 2, Y + PH / 2); x.scale(s3, s3); card(x, 0, 0, PW, PH, 30, { fill: WHITE, depth: 0.8 }); x.fillStyle = '#28C840'; circle(x, -PW / 2 + 50, 0, 20); x.fill(); x.font = FT.textB(40); x.fillStyle = INK.ink; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText('Task finished ✓', -PW / 2 + 90, 14); x.restore(); } }
+        if (p.k === 'status' && k > 0.5) dateChip(x, t, p.t0 + 0.2, X + PW - 20, Y + PH / 2, DATE, 28);
+        if (p.k === 'toast') { const s3 = pop(t, p.t0, 20, 0.5) * ex; if (s3 > 0.01) { x.save(); x.translate(X + PW / 2, Y + PH / 2); x.scale(s3, s3); card(x, 0, 0, PW, PH, 30, { fill: INK.panel, depth: 0.8 }); x.fillStyle = INK.cyan; circle(x, -PW / 2 + 50, 0, 20); x.fill(); x.font = FT.textB(40); x.fillStyle = INK.ink; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText('Task finished ✓', -PW / 2 + 90, 14); x.restore(); } }
       });
       // spotlight: dim the window except the active part, glow ring on the part
       if (act) {
         const [X, Y, PW, PH] = act.r, sp = clamp(spring(t - act.t0, 10, 0.9), 0, 1) * ex;
-        x.save(); rrc(x, cx, cy, w, h, 34); x.clip(); x.beginPath(); x.rect(L, T, w, h); x.roundRect(X - 8, Y - 8, PW + 16, PH + 16, 24); x.fillStyle = `rgba(11,10,31,${0.55 * sp})`; x.fill('evenodd'); x.restore();
+        x.save(); rrc(x, cx, cy, w, h, 34); x.clip(); x.beginPath(); x.rect(L, T, w, h); x.roundRect(X - 8, Y - 8, PW + 16, PH + 16, 24); x.fillStyle = `rgba(8,8,12,${0.55 * sp})`; x.fill('evenodd'); x.restore();
         softRing(x, X + PW / 2, Y + PH / 2, PW + 16, PH + 16, 24, t, 1.1 * sp);
       }
       // labels on the right: the active one big, the earlier ones as small chips above
@@ -397,11 +413,11 @@ function lab(x, t) {
         if (isAct) {
           x.save(); x.translate(1690, 560); x.scale(k, k);
           x.font = FT.en(84); x.fillStyle = INK.ink; x.textAlign = 'center'; x.direction = 'ltr'; x.fillText(p.en, 0, 0);
-          x.font = FT.textB(36); x.fillStyle = INK.pinkDeep; x.direction = 'rtl'; x.fillText(p.he, 0, 64);
+          x.font = FT.textB(36); x.fillStyle = INK.cyan2; x.direction = 'rtl'; x.fillText(p.he, 0, 64);
           x.restore();
-        } else chip(x, t, p.t0, 1690, 300 + i * 74, p.en, { size: 24, fill: WHITE, ink: INK.ink2 });
+        } else chip(x, t, p.t0, 1690, 300 + i * 74, p.en, { size: 24, fill: INK.panel, ink: INK.ink2 });
       });
-      mono(x, 28, 700); x.fillStyle = INK.pinkDeep; x.direction = 'ltr'; x.textAlign = 'right'; x.globalAlpha = ex; x.fillText('3 MOD EXAMPLES', 1840, 150); x.globalAlpha = 1;
+      mono(x, 28, 700); x.fillStyle = INK.cyan2; x.direction = 'ltr'; x.textAlign = 'right'; x.globalAlpha = ex; x.fillText('3 MOD EXAMPLES', 1840, 150); x.globalAlpha = 1;
     }
   }, { w: 10, fill: 1 });
 }
@@ -409,15 +425,15 @@ function lab(x, t) {
 const BCW = 1680, BCH = 850, BC = document.createElement('canvas'); BC.width = BCW; BC.height = BCH; const bx = BC.getContext('2d');
 function browserCard(x, t, a, b, page, url, keys, hls, tilt) {
   scene(x, t, a, b, PANEL, (x, t) => {
-    paperSky(x, W1, H1, t, { side: 'right' });
+    stage(x, W1, H1, t, { side: 'right' });
     const im = get(IMG, 'web:' + page), R0 = RECT[page]; if (!im) return;
     const w = BCW, h = BCH, bar = 62;
     // 1. the card, flat, into its own canvas: browser chrome, the live page (scroll + zoom), the spotlight dim
     bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, w, h);
-    bx.save(); rr(bx, 0, 0, w, h, 34); bx.clip(); bx.fillStyle = WHITE; bx.fillRect(0, 0, w, h);
-    bx.fillStyle = INK.cloud; bx.fillRect(0, 0, w, bar);
-    ['#FF5F57', '#FEBC2E', '#28C840'].forEach((c, i) => { circle(bx, 34 + i * 26, bar / 2, 8); bx.fillStyle = c; bx.fill(); });
-    rr(bx, w / 2 - 380, 14, 760, bar - 28, (bar - 28) / 2); bx.fillStyle = WHITE; bx.fill();
+    bx.save(); rr(bx, 0, 0, w, h, 34); bx.clip(); bx.fillStyle = INK.panel; bx.fillRect(0, 0, w, h);
+    bx.fillStyle = INK.panel2; bx.fillRect(0, 0, w, bar);
+    ['#3A3A48', '#3A3A48', '#3A3A48'].forEach((c, i) => { circle(bx, 34 + i * 26, bar / 2, 8); bx.fillStyle = c; bx.fill(); });
+    rr(bx, w / 2 - 380, 14, 760, bar - 28, (bar - 28) / 2); bx.fillStyle = INK.panel; bx.fill();
     mono(bx, 22, 500); bx.fillStyle = INK.ink2; bx.direction = 'ltr'; bx.textAlign = 'center'; bx.fillText(url, w / 2, bar / 2 + 8);
     const y = sk(t, keys.map(k => [k[0], k[1]]), 4, 1), z = Math.exp(sk(t, keys.map(k => [k[0], Math.log(k[2] || 1)]), 4, 1));
     const fx = sk(t, keys.map(k => [k[0], k[3] ?? R0.W / 2]), 4, 1);
@@ -428,7 +444,7 @@ function browserCard(x, t, a, b, page, url, keys, hls, tilt) {
     const act = hls.filter(hl => t >= hl[0] && t < hl[1]).pop();
     let sp = 0, HR = null;
     if (act) { HR = map(act[2]); sp = clamp(spring(t - act[0], 10, 0.9), 0, 1) * (1 - in3(inv(act[1] - 0.2, act[1], t)));
-      bx.beginPath(); bx.rect(0, bar, w, h - bar); bx.roundRect(HR[0] - 10, HR[1] - 10, HR[2] + 20, HR[3] + 20, 18); bx.fillStyle = `rgba(28,26,75,${0.42 * sp})`; bx.fill('evenodd'); }
+      bx.beginPath(); bx.rect(0, bar, w, h - bar); bx.roundRect(HR[0] - 10, HR[1] - 10, HR[2] + 20, HR[3] + 20, 18); bx.fillStyle = `rgba(8,8,12,${0.42 * sp})`; bx.fill('evenodd'); }
     bx.restore();
     // 2. the 3D move: tilt keys [t, rotY deg, rotX deg, push]; the card turns toward the camera while something is lit
     const ry = sk(t, tilt.map(k => [k[0], k[1]]), 3.2, 1), rx = sk(t, tilt.map(k => [k[0], k[2]]), 3.2, 1), push = sk(t, tilt.map(k => [k[0], k[3]]), 3.2, 1);
@@ -445,7 +461,7 @@ function browserCard(x, t, a, b, page, url, keys, hls, tilt) {
       x.save(); x.globalAlpha = sp; shadowPoly(x, LP, 0.3); drawPersp(x, BC, lq, sub); x.restore();
       glowPoly(x, LP, t, 1.2 * sp);
       const top = LP.reduce((m, p2) => (p2[1] < m[1] ? p2 : m), LP[0]), mxp = (LP[0][0] + LP[1][0]) / 2;
-      if (act[3]) chip(x, t, act[0] + 0.15, clamp(mxp, 300, 1620), clamp(Math.min(LP[0][1], LP[1][1]) - 44, 130, 860), act[3], { size: 30, fill: PINK, ink: WHITE, glow: true, out: act[1] - 0.2 });
+      if (act[3]) chip(x, t, act[0] + 0.15, clamp(mxp, 300, 1620), clamp(Math.min(LP[0][1], LP[1][1]) - 44, 130, 860), act[3], { size: 30, fill: INK.violet, ink: WHITE, glow: true, out: act[1] - 0.2 });
     }
   }, { fill: 1 });
 }
@@ -485,13 +501,13 @@ function realBroll(x, t) {
 function where(x, t) {
   const a = A.terminal - 0.2, b = A.types2_end;
   scene(x, t, a, b, PANEL, (x, t) => {
-    paperSky(x, W1, H1, t, { side: 'right' });
+    stage(x, W1, H1, t, { side: 'right' });
     headline(x, t, ['בטרמינל', 'או', 'בדסקטופ'], [A.terminal, A.desktop - 0.35, A.desktop], null, { y: 185, size: 140, marker: 2 });
     const s1 = pop(t, A.terminal, 16, 0.6), s2 = pop(t, A.desktop, 16, 0.6);
-    if (s1 > 0.01) { x.save(); x.translate(1330, 600); x.scale(s1, s1); terminal(x, 0, 0, 640, 400, t, { title: 'Terminal', lines: [['$ claude', '#FFFFFF'], ['● mods: hebrew-date']] }); statusBar(x, -300, 140, 600, 44, t, [xr => goldChip(x, t, A.terminal + 0.3, xr, 162, DATE, 20)]); x.restore(); }
-    if (s2 > 0.01) { x.save(); x.translate(590, 600); x.scale(s2, s2); card(x, 0, 0, 640, 400, 34, { fill: INK.cloud, depth: 0.8 });
-      x.fillStyle = '#E9E7F3'; x.fillRect(-320, -200, 640, 50); x.font = FT.textB(24); x.fillStyle = INK.ink; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText('Claude · Code tab', -280, -167);
-      rr(x, -280, 140, 560, 40, 20); x.fillStyle = WHITE; x.fill(); goldChip(x, t, A.desktop + 0.3, 270, 160, DATE, 20); x.restore(); }
+    if (s1 > 0.01) { x.save(); x.translate(1330, 600); x.scale(s1, s1); terminal(x, 0, 0, 640, 400, t, { title: 'Terminal', lines: [['$ claude', '#FFFFFF'], ['● mods: hebrew-date']] }); statusBar(x, -300, 140, 600, 44, t, [xr => dateChip(x, t, A.terminal + 0.3, xr, 162, DATE, 20)]); x.restore(); }
+    if (s2 > 0.01) { x.save(); x.translate(590, 600); x.scale(s2, s2); card(x, 0, 0, 640, 400, 34, { fill: INK.panel2, depth: 0.8 });
+      x.fillStyle = INK.panel2; x.fillRect(-320, -200, 640, 50); x.font = FT.textB(24); x.fillStyle = INK.ink; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText('Claude · Code tab', -280, -167);
+      rr(x, -280, 140, 560, 40, 20); x.fillStyle = INK.panel; x.fill(); dateChip(x, t, A.desktop + 0.3, 270, 160, DATE, 20); x.restore(); }
   });
 }
 // ZMANIM: the same status line again, now listing what he asked for
@@ -500,39 +516,39 @@ function zmanim(x, t) {
   scene(x, t, a, b, PANEL, (x, t) => {
     const cim = get(IMG, 'c:' + candleIdx(t));
     if (cim) { const k = 1.04 + 0.04 * clamp((t - a) / (b - a)); x.save(); x.translate(960, 540); x.scale(k, k); x.drawImage(cim, -960, -540, 1920, 1080); x.restore();
-      x.fillStyle = 'rgba(14,13,42,.25)'; x.fillRect(0, 0, W1, H1); } else paperSky(x, W1, H1, t, { side: 'right' });
+      x.fillStyle = 'rgba(8,8,12,.25)'; x.fillRect(0, 0, W1, H1); } else stage(x, W1, H1, t, { side: 'right' });
     x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 30;
-    headline(x, t, ['כל', 'מה', 'שאני', 'רוצה'], [A.pray, A.pray + 0.12, A.pray + 0.24, A.pray + 0.36], null, { y: 170, size: 130, marker: 3, color: WHITE });
+    headline(x, t, ['כל', 'מה', 'שאני', 'רוצה'], [A.pray, A.pray + 0.12, A.pray + 0.24, A.pray + 0.36], null, { y: 170, size: 130, marker: 3 });
     x.restore();
     terminal(x, 960, 590, 1300, 520, t, { lines: [['> remind me of prayer times in the status line', '#FFFFFF'], ['● Adding zmanim to the hebrew-date mod…']] });
     const items = [['זמן תפילה', A.pray], ['חצות', A.chatzot], ['תיקון חצות', A.tikun], ['ערבית', A.arvit], ['כניסת שבת', A.shabbat]];
-    statusBar(x, 330, 760, 1260, 62, t, [xr => goldChip(x, t, a, xr, 791, DATE, 26)]);
+    statusBar(x, 330, 760, 1260, 62, t, [xr => dateChip(x, t, a, xr, 791, DATE, 26)]);
     let xr = 1560;
-    items.forEach(([s, t0], i) => { const cx = 1520 - i * 230; chip(x, t, t0, cx, 900, s, { size: 30, fill: WHITE, ink: INK.ink }); });
+    items.forEach(([s, t0], i) => { const cx = 1520 - i * 230; chip(x, t, t0, cx, 900, s, { size: 30, fill: INK.panel, ink: INK.ink }); });
   });
 }
 // TOKENS: a counter in the status line (labelled as an example; no invented claim)
 function tokens(x, t) {
   const a = A.tokens - 0.25, b = A.tokens_end;
   scene(x, t, a, b, PANEL, (x, t) => {
-    paperSky(x, W1, H1, t, { side: 'left' });
+    stage(x, W1, H1, t, { side: 'left' });
     headline(x, t, ['כמה', 'טוקנים?'], [A.tokens - 0.25, A.tokens], null, { y: 170, size: 150, marker: 1 });
     // the counter
     const n = Math.round(lerp(0, 184000, clamp(spring(t - A.tokens - 0.2, 2.2, 1), 0, 1)));
     const sc = pop(t, A.tokens + 0.1, 12, 0.6); x.save(); x.translate(560, 560); x.scale(sc, sc);
     x.font = FT.en(170); x.fillStyle = INK.ink; x.textAlign = 'center'; x.direction = 'ltr'; x.fillText(n.toLocaleString('en-US'), 0, 40);
-    x.font = FT.monoB(34); x.fillStyle = PINK; x.fillText('tokens · מחר (הערכה)', 0, 110); x.restore();
+    x.font = FT.monoB(34); x.fillStyle = INK.cyan2; x.fillText('tokens · מחר (הערכה)', 0, 110); x.restore();
     // the week as bars, tomorrow as the glowing predicted bar
     const days = [0.42, 0.55, 0.38, 0.7, 0.61, 0.83, 1], lab = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'מחר'], X0 = 1020, BW = 92, GAP = 26, BASE = 820, HMAX = 470;
-    x.fillStyle = 'rgba(28,26,75,.12)'; x.fillRect(X0 - 20, BASE, 7 * (BW + GAP) + 14, 4);
+    x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(X0 - 20, BASE, 7 * (BW + GAP) + 14, 4);
     days.forEach((v, k) => {
       const tk = A.tokens + 0.35 + k * 0.16, g = clamp(spring(t - tk, 7, 0.75), 0, 1.06), h = HMAX * v * g; if (g <= 0.001) return;
       const bx2 = X0 + k * (BW + GAP), last = k === 6;
       if (last) { softRing(x, bx2 + BW / 2, BASE - h / 2, BW, h, 18, t, 0.9 + 0.3 * beatPulse(t)); }
-      rr(x, bx2, BASE - h, BW, h, 18); x.fillStyle = last ? PINK : 'rgba(28,26,75,.82)'; x.fill();
-      x.font = FT.textB(34); x.fillStyle = last ? PINK : INK.ink2; x.textAlign = 'center'; x.direction = 'rtl'; x.fillText(lab[k], bx2 + BW / 2, BASE + 52);
+      rr(x, bx2, BASE - h, BW, h, 18); x.fillStyle = last ? INK.cyan : INK.violet; x.fill();
+      x.font = FT.textB(34); x.fillStyle = last ? INK.cyan2 : INK.ink2; x.textAlign = 'center'; x.direction = 'rtl'; x.fillText(lab[k], bx2 + BW / 2, BASE + 52);
     });
-    chip(x, t, A.tokens + 0.6, 1700, 960, 'דוגמה בלבד', { size: 24, fill: 'rgba(28,26,75,.08)', ink: INK.ink2 });
+    chip(x, t, A.tokens + 0.6, 1700, 960, 'דוגמה בלבד', { size: 24, fill: 'rgba(255,255,255,.08)', ink: INK.ink2 });
   });
 }
 
@@ -542,9 +558,9 @@ const DCW = 1640, DCH = 260, DC = document.createElement('canvas'); DC.width = D
 function pluginDesc(x, t) {
   const a = A.pa + 2.65, b = A.what - 0.1;
   scene(x, t, a, b, PANEL, (x, t) => {
-    paperSky(x, W1, H1, t, { side: 'left' });
+    stage(x, W1, H1, t, { side: 'left' });
     const p = PL[plateAt(t)], im = get(IMG, srcIdx(p, t)); if (!im) return;
-    dcx.setTransform(1, 0, 0, 1, 0, 0); dcx.fillStyle = '#0B0A1F'; dcx.fillRect(0, 0, DCW, DCH);
+    dcx.setTransform(1, 0, 0, 1, 0, 0); dcx.fillStyle = INK.panel; dcx.fillRect(0, 0, DCW, DCH);
     dcx.drawImage(im, 150, 628, 1380, 190, 20, 20, 1600, 220);                 // source px: left of the webcam
     const tilt = [[a - 0.3, -20, 11, 1.35], [a + 0.5, -9, 6, 1.0], [a + 1.4, 3, 3, 0.94], [b, 10, 6, 1.0]];
     const ry = sk(t, tilt.map(k => [k[0], k[1]]), 3.2, 1), rx = sk(t, tilt.map(k => [k[0], k[2]]), 3.2, 1), push = sk(t, tilt.map(k => [k[0], k[3]]), 3.2, 1);
@@ -557,7 +573,7 @@ function pluginDesc(x, t) {
       const T = worldOf(q, lx, ly, 70 * sp), LP = [[-lw / 2, -lh / 2], [lw / 2, -lh / 2], [lw / 2, lh / 2], [-lw / 2, lh / 2]].map(([u2, v2]) => toScreen(worldOf(q, lx + u2, ly + v2, 70 * sp)));
       x.save(); x.globalAlpha = sp; shadowPoly(x, LP, 0.3); drawPersp(x, DC, { ...q, w: lw, h: lh, T, dof: 0 }, [HR[0] / DCW, HR[1] / DCH, (HR[0] + HR[2]) / DCW, (HR[1] + HR[3]) / DCH]); x.restore();
       glowPoly(x, LP, t, 1.2 * sp);
-      chip(x, t, t1 + 0.15, 960, clamp(Math.min(LP[0][1], LP[1][1]) - 48, 120, 900), 'Make a mod  =  יוצרים מוד', { size: 34, fill: PINK, ink: WHITE, glow: true, out: b - 0.2 });
+      chip(x, t, t1 + 0.15, 960, clamp(Math.min(LP[0][1], LP[1][1]) - 48, 120, 900), 'Make a mod  =  יוצרים מוד', { size: 34, fill: INK.violet, ink: WHITE, glow: true, out: b - 0.2 });
     }
     // his face, from the webcam corner of the recording, in the signature glow circle
     const fs = pop(t, a + 0.3, 14, 0.6) * (1 - in3(inv(b - 0.2, b + 0.1, t))), FX = 470, FY = 780, FR = 190 * fs;
@@ -575,19 +591,19 @@ function stockShot(x, t, s, top) {
     const im = get(IMG, s.id + ':' + stockIdx(s, t)); if (!im) return;
     const z = 1.04 + 0.12 * clamp((t - s.a) / (s.b - s.a)), dx = 40 * Math.sin((t - s.a) * 0.7);
     x.save(); x.translate(960 + dx, 540); x.scale(z, z); x.drawImage(im, -960, -540, 1920, 1080); x.restore();
-    const g = x.createLinearGradient(0, 560, 0, 1080); g.addColorStop(0, 'rgba(11,10,31,0)'); g.addColorStop(1, 'rgba(11,10,31,.7)'); x.fillStyle = g; x.fillRect(0, 0, 1920, 1080);
+    const g = x.createLinearGradient(0, 560, 0, 1080); g.addColorStop(0, 'rgba(8,8,12,0)'); g.addColorStop(1, 'rgba(8,8,12,.7)'); x.fillStyle = g; x.fillRect(0, 0, 1920, 1080);
     top(x, t);
   }, { fill: 1 });
 }
 function atmosphere(x, t) {
   const [s1, s2] = STOCK;
   stockShot(x, t, s1, (x, t) => {
-    chip(x, t, s1.a + 0.35, 960, 300, '↻  Claude מעדכן את המוד לבד', { size: 46, fill: PINK, ink: WHITE, glow: true, out: s1.b - 0.25 });
-    chip(x, t, A.hot + 0.1, 960, 420, 'mods: hot-reloaded ✓', { size: 30, fill: WHITE, ink: INK.ink, out: s1.b - 0.25 });
+    chip(x, t, s1.a + 0.35, 960, 300, '↻  Claude מעדכן את המוד לבד', { size: 46, fill: INK.violet, ink: WHITE, glow: true, out: s1.b - 0.25 });
+    chip(x, t, A.hot + 0.1, 960, 420, 'mods: hot-reloaded ✓', { size: 30, fill: INK.panel, ink: INK.ink, out: s1.b - 0.25 });
   });
   stockShot(x, t, s2, (x, t) => {
     [['model', 470, 260], ['context 42%', 1450, 230], ['$0.82', 330, 520], ['git: main', 1590, 500], ['tokens', 640, 760], ['זמני תפילה', 1290, 760]].forEach(([w, cx, cy], i) =>
-      chip(x, t, s2.a + 0.25 + i * 0.22, cx, cy + 10 * Math.sin(t * 1.3 + i), w, { size: 36, fill: i % 2 ? WHITE : PINK, ink: i % 2 ? INK.ink : WHITE, glow: i % 2 === 0, out: s2.b - 0.2 }));
+      chip(x, t, s2.a + 0.25 + i * 0.22, cx, cy + 10 * Math.sin(t * 1.3 + i), w, { size: 36, fill: i % 2 ? INK.panel2 : INK.violet, ink: i % 2 ? INK.ink : WHITE, glow: i % 2 === 0, out: s2.b - 0.2 }));
   });
 }
 // "58 features, 372 bugfixes, 180 other changes": the update's numbers count up over the screen
@@ -596,8 +612,8 @@ function updateStats(x, t) {
   [[58, 'features'], [372, 'bugfixes'], [180, 'other changes']].forEach(([n, l], i) => {
     const t0 = a + i * 0.3, s = pop(t, t0, 14, 0.62) * (1 - in3(inv(b + i * 0.06, b + 0.25 + i * 0.06, t))); if (s < 0.01) return;
     x.save(); x.translate(540 + i * 420, 600 + 8 * Math.sin(t * 1.4 + i)); x.scale(s, s);
-    softRing(x, 0, 0, 360, 210, 36, t, 0.9); card(x, 0, 0, 360, 210, 36, { fill: WHITE, depth: 0.9 });
-    x.font = FT.en(120); x.fillStyle = i === 1 ? PINK : INK.ink; x.textAlign = 'center'; x.direction = 'ltr';
+    softRing(x, 0, 0, 360, 210, 36, t, 0.9); card(x, 0, 0, 360, 210, 36, { fill: INK.panel, depth: 0.9 });
+    x.font = FT.en(120); x.fillStyle = i === 1 ? INK.cyan2 : INK.ink; x.textAlign = 'center'; x.direction = 'ltr';
     x.fillText(String(Math.round(n * clamp(spring(t - t0, 3.2, 1), 0, 1))), 0, 30);
     x.font = FT.monoB(26); x.fillStyle = INK.ink2; x.fillText(l, 0, 78); x.restore();
   });
@@ -606,14 +622,14 @@ function updateStats(x, t) {
 function apiVsSub(x, t) {
   const a = A.api - 0.25, b = A.api_end;
   scene(x, t, a, b, PANEL, (x, t) => {
-    paperSky(x, W1, H1, t, { side: 'right' });
+    stage(x, W1, H1, t, { side: 'right' });
     headline(x, t, ['API', 'או', 'מנוי?'], [A.api - 0.1, A.sub - 0.4, A.sub], null, { y: 190, size: 150, marker: 2 });
     const tilt = Math.sin(t * 1.6) * 0.05 * clamp(t - A.sub, 0, 1) + 0.06 * (1 - clamp(spring(t - A.sub, 6, 0.6), 0, 1)) * (t > A.api ? 1 : 0);
     x.save(); x.translate(960, 600); x.rotate(tilt);
     x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(-520, -4, 1040, 8);
     const s1 = pop(t, A.api, 16, 0.6), s2 = pop(t, A.sub, 16, 0.6);
-    if (s1 > 0.01) { x.save(); x.translate(330, -150); x.scale(s1, s1); card(x, 0, 0, 380, 240, 40, { fill: NIGHT3, depth: 0.9, stroke: PINK, strokeW: 4 }); x.font = FT.en(96); x.fillStyle = WHITE; x.textAlign = 'center'; x.direction = 'ltr'; x.fillText('API', 0, 20); mono(x, 26, 600); x.fillStyle = INK.pinkSoft; x.fillText('pay per token', 0, 80); x.restore(); }
-    if (s2 > 0.01) { x.save(); x.translate(-330, -150); x.scale(s2, s2); card(x, 0, 0, 380, 240, 40, { fill: WHITE, depth: 0.9 }); x.font = FT.he(110); x.fillStyle = INK.ink; x.textAlign = 'center'; x.direction = 'rtl'; x.fillText('מנוי', 0, 30); x.font = FT.textB(26); x.fillStyle = INK.pinkDeep; x.fillText('Claude Max', 0, 84); x.restore(); }
+    if (s1 > 0.01) { x.save(); x.translate(330, -150); x.scale(s1, s1); card(x, 0, 0, 380, 240, 40, { fill: INK.panel2, depth: 0.9, stroke: INK.cyan, strokeW: 4 }); x.font = FT.en(96); x.fillStyle = WHITE; x.textAlign = 'center'; x.direction = 'ltr'; x.fillText('API', 0, 20); mono(x, 26, 600); x.fillStyle = INK.cyan2; x.fillText('pay per token', 0, 80); x.restore(); }
+    if (s2 > 0.01) { x.save(); x.translate(-330, -150); x.scale(s2, s2); card(x, 0, 0, 380, 240, 40, { fill: INK.panel, depth: 0.9 }); x.font = FT.he(110); x.fillStyle = INK.ink; x.textAlign = 'center'; x.direction = 'rtl'; x.fillText('מנוי', 0, 30); x.font = FT.textB(26); x.fillStyle = INK.cyan2; x.fillText('Claude Max', 0, 84); x.restore(); }
     x.restore();
   });
 }
@@ -621,18 +637,18 @@ function apiVsSub(x, t) {
 function skills(x, t) {
   const a = A.skills - 0.3, b = PL[12].t0 + 0.15;
   scene(x, t, a, b, PANEL, (x, t) => {
-    paperSky(x, W1, H1, t, { side: 'left' });
+    stage(x, W1, H1, t, { side: 'left' });
     const ex = clamp(spring(t - A.explode, 5, 0.9), 0, 1.2);
     for (let i = 0; i < 26; i++) {
       const ang = rnd(i) * Math.PI * 2, d = 120 + ex * (500 + rnd(i + 3) * 700), s = pop(t, a + 0.15 + i * 0.03, 18, 0.6) * (1 - 0.4 * ex);
       if (s <= 0.01) continue;
       const cx = 960 + Math.cos(ang) * d, cy = 520 + Math.sin(ang) * d * 0.62;
       x.save(); x.translate(cx, cy); x.rotate((rnd(i + 9) - 0.5) * 0.5 * (0.3 + ex)); x.scale(s, s);
-      card(x, 0, 0, 190, 64, 32, { fill: i % 3 ? WHITE : INK.pinkWash, depth: 0.4 });
+      card(x, 0, 0, 190, 64, 32, { fill: i % 3 ? INK.panel : INK.panel2, depth: 0.4 });
       mono(x, 22, 700); x.fillStyle = INK.ink; x.textAlign = 'center'; x.direction = 'ltr'; x.fillText('SKILL.md', 0, 8); x.restore();
     }
     const m = pop(t, A.explode + 0.15, 14, 0.5);
-    if (m > 0.01) { x.save(); x.translate(960, 520); x.scale(m, m); softRing(x, 0, 0, 460, 150, 75, t, 1); rrc(x, 0, 0, 460, 150, 75); x.fillStyle = PINK; x.fill(); x.font = FT.en(100); x.fillStyle = WHITE; x.textAlign = 'center'; x.direction = 'ltr'; x.fillText('MODS', 0, 36); x.restore(); }
+    if (m > 0.01) { x.save(); x.translate(960, 520); x.scale(m, m); softRing(x, 0, 0, 460, 150, 75, t, 1); rrc(x, 0, 0, 460, 150, 75); x.fillStyle = INK.violet; x.fill(); x.font = FT.en(100); x.fillStyle = WHITE; x.textAlign = 'center'; x.direction = 'ltr'; x.fillText('MODS', 0, 36); x.restore(); }
     headline(x, t, ['כמו', 'הסקילים'], [A.skills - 0.2, A.skills], null, { y: 175, size: 140, marker: 1 });
   }, { w: 10 });
 }
@@ -640,9 +656,9 @@ function skills(x, t) {
 function chapter2(x, t) {
   const a = A.ch2 - 0.05, b = A.ch2 + 1.25;
   scene(x, t, a, b, { cx: 1500, cy: 540, w: 60, h: 60, r: 30 }, (x, t) => {
-    paperSky(x, W1, H1, t, { side: 'right' });
-    x.save(); x.font = FT.en(560); x.fillStyle = 'rgba(255,46,160,.08)'; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText('02', 60, 780); x.restore();
-    mono(x, 30, 700); x.fillStyle = INK.pinkDeep; x.direction = 'ltr'; x.textAlign = 'right'; x.fillText('02 · VERDICT', 1800, 380);
+    stage(x, W1, H1, t, { side: 'right' });
+    x.save(); x.font = FT.en(560); x.fillStyle = 'rgba(122,107,255,.08)'; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText('02', 60, 780); x.restore();
+    mono(x, 30, 700); x.fillStyle = INK.cyan2; x.direction = 'ltr'; x.textAlign = 'right'; x.fillText('02 · VERDICT', 1800, 380);
     headline(x, t, ['שווה', 'את', 'זה?'], [a + 0.05, a + 0.2, a + 0.35], null, { y: 600, size: 210, marker: 2 });
   }, { w: 12 });
 }
@@ -653,7 +669,7 @@ function splitTitles(x, t) {
   headline(x, t, ['אבל', 'נחמד.'], [A.nice - 0.4, A.nice], A.verdict_end - 0.3, { y: 650, size: 160, right: 1840, maxW: 640, marker: 1 });
 }
 function behindTitles(x, t) {
-  x.save(); x.shadowColor = 'rgba(14,13,42,.55)'; x.shadowBlur = 30; headline(x, t, ['מודים.', 'עכשיו.'], [A.mods_now, A.mods_now + 0.3], A.mods_now_end - 0.3, { y: 400, size: 270, right: 1800, maxW: 1650, marker: 0, color: WHITE }); x.restore();
+  x.save(); x.shadowColor = 'rgba(8,8,12,.55)'; x.shadowBlur = 30; headline(x, t, ['מודים.', 'עכשיו.'], [A.mods_now, A.mods_now + 0.3], A.mods_now_end - 0.3, { y: 400, size: 270, right: 1800, maxW: 1650, marker: 0 }); x.restore();
 }
 // chips over the screen plate
 function overlays(x, t) {
@@ -661,18 +677,18 @@ function overlays(x, t) {
   codeChip(x, t, A.update - 0.1, PL[4].t0 - 0.05, 960, 830, 'claude --update');
   codeChip(x, t, A.pa - 0.1, A.pa + 2.7, 960, 170, '/plugin-authoring', '>');
   chip(x, t, A.hot, 960, 840, '↻  hot-reload · אוטומטי', { size: 30, glow: true, out: PL[6].t0 - 0.2 });
-  // lower third (white card, pink bar), above the captions, RTL start = right
+  // lower third (dark card, cyan bar), above the captions, RTL start = right
   const lt0 = A.lt, lt1 = A.lt + 3.6, s = clamp(spring(t - lt0, 12, 0.7), 0, 1.02) * (1 - in3(inv(lt1 - 0.25, lt1, t)));
   if (s > 0.01) { x.save(); const w = 560 * s, X = 1840 - w, Y = 760; x.beginPath(); x.rect(X - 30, Y - 40, w + 60, 220); x.clip();
-    softRing(x, 1840 - 280, Y + 70, 560, 140, 40, t, 0.9); card(x, 1840 - 280, Y + 70, 560, 140, 40, { fill: WHITE, depth: 0.7 }); x.fillStyle = PINK; rr(x, 1840 - 22, Y + 26, 8, 88, 4); x.fill();
+    softRing(x, 1840 - 280, Y + 70, 560, 140, 40, t, 0.9); card(x, 1840 - 280, Y + 70, 560, 140, 40, { fill: INK.panel, depth: 0.7 }); x.fillStyle = INK.violet; rr(x, 1840 - 22, Y + 26, 8, 88, 4); x.fill();
     x.direction = 'rtl'; x.textAlign = 'right'; x.font = FT.he(70); x.fillStyle = INK.ink; x.fillText('יובל אבידני', 1800, Y + 82);
     x.font = FT.textB(26); x.fillStyle = INK.ink2; x.fillText('AI Builder & Speaker · YUV.AI', 1800, Y + 120); x.restore(); }
   // CTA: the only glow ring in the film
   const c = pop(t, A.read - 0.15, 18, 0.5) * (1 - in3(inv(A.end - 0.2, A.end + 0.1, t)));
   if (c > 0.01) { x.save(); x.translate(1590, 300); x.scale(c, c); const w = 560, h = 124;
     neonRing(x, 0, 0, w, h, h / 2, t * 1.05, { lw: 4, glow: 24, power: 0.75 + 0.25 * beatPulse(t) });
-    rrc(x, 0, 0, w, h, h / 2); x.fillStyle = PINK; x.fill(); x.font = FT.textB(48); x.fillStyle = WHITE; x.textAlign = 'center'; x.direction = 'rtl'; x.fillText('ספרו לי בתגובות ←', 0, 17);
-    x.font = FT.textB(34); x.shadowColor = 'rgba(14,13,42,.85)'; x.shadowBlur = 20; x.fillText('איזה מוד הייתם בונים?', 0, 130); x.restore(); }
+    rrc(x, 0, 0, w, h, h / 2); x.fillStyle = WHITE; x.fill(); x.font = FT.textB(48); x.fillStyle = INK.dark; x.textAlign = 'center'; x.direction = 'rtl'; x.fillText('ספרו לי בתגובות ←', 0, 17);
+    x.font = FT.textB(34); x.fillStyle = WHITE; x.shadowColor = 'rgba(8,8,12,.85)'; x.shadowBlur = 20; x.fillText('איזה מוד הייתם בונים?', 0, 130); x.restore(); }
 }
 // END: the face becomes a round avatar with the glow ring, signature writes on
 function endcard(x, t) {
@@ -683,16 +699,16 @@ function endcard(x, t) {
   softRing(x, R.cx, R.cy, R.w + 40, R.h + 40, (R.w + 40) / 2, t + 1.3, 0.6 * pw);
   headline(x, t, ['תמשיכו', 'לעוף', 'גבוה'], [A.end + 0.35, A.end + 0.55, A.end + 0.75], null, { y: 470, size: 150, right: 1800, maxW: 900, marker: 1 });
   const sk2 = io3(inv(A.end + 1.1, A.end + 2.6, t));
-  x.save(); x.translate(1790, 650); x.rotate(-0.05); x.font = FT.hand(110); x.direction = 'rtl'; x.textAlign = 'right'; const sw = x.measureText('יובל אבידני').width;
-  x.beginPath(); x.rect(-sw * sk2 - 10, -130, sw * sk2 + 20, 190); x.clip(); x.fillStyle = INK.pinkDeep; x.fillText('יובל אבידני', 0, 0); x.restore();
-  const ul = out3(inv(A.end + 2.6, A.end + 3.25, t)); x.strokeStyle = INK.gold[1]; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(1790, 690); x.lineTo(1790 - 520 * ul, 708); x.stroke();
-  x.direction = 'ltr'; x.textAlign = 'right'; x.font = FT.en(56); x.fillStyle = PINK; x.fillText('YUV.AI', 1840, 1000);
+  x.save(); x.translate(1790, 650); x.rotate(-0.05); x.font = FT.he(110); x.direction = 'rtl'; x.textAlign = 'right'; const sw = x.measureText('יובל אבידני').width;
+  x.beginPath(); x.rect(-sw * sk2 - 10, -130, sw * sk2 + 20, 190); x.clip(); x.fillStyle = INK.cyan2; x.fillText('יובל אבידני', 0, 0); x.restore();
+  const ul = out3(inv(A.end + 2.6, A.end + 3.25, t)); x.strokeStyle = INK.cyan; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(1790, 690); x.lineTo(1790 - 520 * ul, 708); x.stroke();
+  x.direction = 'ltr'; x.textAlign = 'right'; x.font = FT.en(56); x.fillStyle = WHITE; x.fillText('YUV.AI', 1840, 1000);
   mono(x, 20, 700); x.fillStyle = INK.ink2; x.fillText("LET'S FLY HIGH", 1840, 1034);
   x.textAlign = 'left'; mono(x, 30, 600); x.fillStyle = INK.ink2; x.fillText('yuv.ai', 80, 1020);
 }
 
 /* ---------------- captions: calm phrases (Yuval: word-by-word pops are distracting) ----------------
-   The whole phrase appears at once with one short rise and stays still until the next one. Ink on the light stage,
+   The whole phrase appears at once with one short rise and stays still until the next one. Ink on the dark stage,
    white with a night stroke over full-frame footage. */
 const CH = D.chunks;
 function capOnLight(t) {
@@ -708,15 +724,15 @@ function captions(x, t) {
   const k = out3(inv(c.t0 - 0.05, c.t0 + 0.13, t)), dy = (1 - k) * 10;
   x.save(); x.font = FT.textB(size); x.direction = 'rtl'; x.textAlign = 'center'; x.lineJoin = 'round'; x.globalAlpha = k;
   if (light) { x.fillStyle = INK.ink; x.fillText(text, 960, y + dy); }
-  else { x.lineWidth = size * 0.16; x.strokeStyle = 'rgba(14,13,42,.85)'; x.strokeText(text, 960, y + dy); x.fillStyle = WHITE; x.fillText(text, 960, y + dy); }
+  else { x.lineWidth = size * 0.16; x.strokeStyle = 'rgba(8,8,12,.85)'; x.strokeText(text, 960, y + dy); x.fillStyle = WHITE; x.fillText(text, 960, y + dy); }
   x.restore();
 }
-function progress(x, t) { const u = clamp(t / DUR); x.fillStyle = 'rgba(28,26,75,.10)'; x.fillRect(0, 0, W1, 6); x.fillStyle = gradPaint(x, W1, 0, 0, 0, [PINK, INK.cyan]); x.fillRect(W1 * (1 - u), 0, W1 * u, 6); }
+function progress(x, t) { const u = clamp(t / DUR); x.fillStyle = 'rgba(255,255,255,.10)'; x.fillRect(0, 0, W1, 6); x.fillStyle = gradPaint(x, W1, 0, 0, 0, NEON); x.fillRect(W1 * (1 - u), 0, W1 * u, 6); }
 
 /* ---------------- the frame ---------------- */
 function draw(x, t, L) { if (L.name === 'v') drawV(x, t); else drawH(x, t, true); }
 function drawH(x, t, full) {
-  paperSky(x, W1, H1, t, { side: 'right' });
+  stage(x, W1, H1, t, { side: 'right' });
   x.save(); camApply(x, camAt(t));
   plate(x, t);
   if (BEHIND.some(([a, b]) => t >= a && t < b)) { behindTitles(x, t); subjectOver(x, t); }
@@ -729,7 +745,7 @@ function drawH(x, t, full) {
 
 /* ---------------- 9:16: the same film, re-framed ----------------
    Face shots (no scene, no split title) fill the vertical frame; everything else (screen, 3D cards, scenes) plays as a
-   glowing 16:9 card on the light stage. The two morph into each other. Captions are re-set bigger for the phone. */
+   glowing 16:9 card on the dark stage. The two morph into each other. Captions are re-set bigger for the phone. */
 const VW = 1080, VH = 1920, INC = document.createElement('canvas'); INC.width = W1; INC.height = H1; const inx = INC.getContext('2d');
 function faceMode(t) {
   const p = PL[plateAt(t)];
@@ -765,13 +781,13 @@ function vFace(x, t, k) {
 function drawV(x, t) {
   inx.setTransform(1, 0, 0, 1, 0, 0); V_INNER = true; drawH(inx, t, false); V_INNER = false;
   const u = modeAt(t), fc = 960;
-  paperSky(x, VW, VH, t, { side: 'right' });
+  stage(x, VW, VH, t, { side: 'right' });
   // header: brand + topic (card mode)
   if (u < 0.99) {
     x.save(); x.globalAlpha = 1 - u;
     x.font = FT.he(104); x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = INK.ink; x.fillText('מודים ב-Claude Code', VW / 2, 222);
     x.font = FT.textB(38); x.fillStyle = INK.ink2; x.fillText('לשנות את הנראות של Claude', VW / 2, 284);
-    x.direction = 'ltr'; x.font = FT.en(44); x.fillStyle = PINK; x.fillText('YUV.AI', VW / 2, 110); x.restore();
+    x.direction = 'ltr'; x.font = FT.en(44); x.fillStyle = WHITE; x.fillText('YUV.AI', VW / 2, 110); x.restore();
   }
   const ek = out3(inv(A.end - 0.3, A.end + 0.4, t)), cy0 = lerp(330, 665, ek);   // the end card has its own face circle: card drops to the middle
   const S = [lerp(0, fc - 304, u), 0, lerp(1920, 608, u), 1080], D = [lerp(16, 0, u), lerp(cy0, 0, u), lerp(1048, VW, u), lerp(590, VH, u)], r = lerp(30, 0, u);   // card: the whole 16:9 frame, as wide as the phone
@@ -781,8 +797,8 @@ function drawV(x, t) {
   // things the 16:9 face frame carried at its sides, re-placed for the phone
   if (u > 0.02) {
     const lt = pop(t, A.lt + 0.1, 16, 0.6) * (1 - in3(inv(A.lt + 3.4, A.lt + 3.7, t)));
-    if (lt > 0.01) { x.save(); x.globalAlpha = u; chip(x, t, A.lt + 0.1, VW / 2, 1240, 'יובל אבידני · AI Builder & Speaker', { size: 36, fill: WHITE, ink: INK.ink, glow: true, out: A.lt + 3.4 }); x.restore(); }
-    if (t > A.read - 0.2) { x.save(); x.globalAlpha = u; chip(x, t, A.read - 0.15, VW / 2, 300, 'ספרו לי בתגובות ←', { size: 44, fill: PINK, ink: WHITE, glow: true, out: A.end - 0.2 }); x.restore(); }
+    if (lt > 0.01) { x.save(); x.globalAlpha = u; chip(x, t, A.lt + 0.1, VW / 2, 1240, 'יובל אבידני · AI Builder & Speaker', { size: 36, fill: INK.panel, ink: INK.ink, glow: true, out: A.lt + 3.4 }); x.restore(); }
+    if (t > A.read - 0.2) { x.save(); x.globalAlpha = u; chip(x, t, A.read - 0.15, VW / 2, 300, 'ספרו לי בתגובות ←', { size: 44, fill: WHITE, ink: INK.dark, glow: true, out: A.end - 0.2 }); x.restore(); }
   }
   // captions, phone size
   if (t < A.end - 0.05) {
@@ -793,10 +809,10 @@ function drawV(x, t) {
       const lines = wrapLines(x, text, 940), y0 = lerp(1010, 1470, u) + (1 - k) * 10;
       lines.forEach((ln, i) => { const y = y0 + i * size * 1.25;
         if (light) { x.fillStyle = INK.ink; x.fillText(ln, VW / 2, y); }
-        else { x.lineWidth = size * 0.16; x.strokeStyle = 'rgba(14,13,42,.85)'; x.strokeText(ln, VW / 2, y); x.fillStyle = WHITE; x.fillText(ln, VW / 2, y); } });
+        else { x.lineWidth = size * 0.16; x.strokeStyle = 'rgba(8,8,12,.85)'; x.strokeText(ln, VW / 2, y); x.fillStyle = WHITE; x.fillText(ln, VW / 2, y); } });
       x.restore();
     }
   }
-  const pu = clamp(t / DUR); x.fillStyle = 'rgba(28,26,75,.10)'; x.fillRect(0, 0, VW, 8); x.fillStyle = gradPaint(x, VW, 0, 0, 0, [PINK, INK.cyan]); x.fillRect(VW * (1 - pu), 0, VW * pu, 8);
+  const pu = clamp(t / DUR); x.fillStyle = 'rgba(255,255,255,.10)'; x.fillRect(0, 0, VW, 8); x.fillStyle = gradPaint(x, VW, 0, 0, 0, NEON); x.fillRect(VW * (1 - pu), 0, VW * pu, 8);
 }
-mountFilm({ layouts: { h: { name: 'h', W: W1, H: H1 }, v: { name: 'v', W: VW, H: VH } }, draw, dur: DUR, clk: { B, BPM: D.BPM } });
+mountFilm({ layouts: { h: { name: 'h', W: W1, H: H1 }, v: { name: 'v', W: VW, H: VH } }, draw, dur: DUR, clk: { B, BPM: D.BPM }, init: loadLook });
