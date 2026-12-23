@@ -15,7 +15,7 @@ const [, , film, mode, a1, a2, a3, subs] = process.argv;
   page.on('pageerror', e => console.error('PAGEERROR', e.message));
   await page.goto(require('url').pathToFileURL(path.resolve(film)).href + '?L=' + LAY);
   await page.evaluate(() => window.__ready);
-  const ok = await page.evaluate(() => ['700 100px Karantina', '700 40px Assistant', '400 100px Anton', '700 30px "JetBrains Mono"', '400 60px "Gveret Levin"', '700 60px "Bona Nova SC"', '400 60px "Bona Nova SC"'].every(f => document.fonts.check(f, 'אבג abc')));
+  const ok = await page.evaluate(() => ['700 100px Karantina', '700 40px Assistant', '400 100px Anton', '700 30px "JetBrains Mono"', '500 60px "Inter Tight"'].every(f => document.fonts.check(f, 'אבג abc')));
   if (!ok) { console.error('FONTS NOT LOADED - abort'); process.exit(2); }
   if (mode === 'stills') {
     fs.mkdirSync(a2, { recursive: true });

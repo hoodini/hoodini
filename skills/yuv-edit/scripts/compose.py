@@ -100,27 +100,22 @@ def over(dst, rgba, x=0, y=0, opacity=1.0):
     return dst
 
 # ---------------------------------------------------------------- brand stage
-_SKY = {}
-def night_sky(W, H, side='right', seed=7):
-    if (W, H, side, seed) not in _SKY: _SKY[(W, H, side, seed)] = _night_sky(W, H, side, seed)
-    return _SKY[(W, H, side, seed)].copy()
+_STAGE = {}
+def studio_stage(W, H, side='right'):
+    if (W, H, side) not in _STAGE: _STAGE[(W, H, side)] = _studio_stage(W, H, side)
+    return _STAGE[(W, H, side)].copy()
 
-def _night_sky(W, H, side='right', seed=7):
-    """Phoenix Ink night stage (yuv-design-system §1): indigo base + pink/violet/orange glows + stars."""
-    y = np.linspace(0, 1, H, dtype=np.float32)[:, None]
-    top, bot = np.array([0x22, 0x09, 0x0A], np.float32), np.array([0x3C, 0x13, 0x15], np.float32)  # BGR
-    img = np.broadcast_to(top + (bot - top) * y[..., None], (H, W, 3)).copy()
+def _studio_stage(W, H, side='right'):
+    """Neon Studio stage (yuv-design-system v5): near-black, cyan light on one side, violet on the other, violet-blue from below."""
+    img = np.full((H, W, 3), (12, 8, 8), np.float32)  # BGR of #08080C
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    sx = W * (0.8 if side == 'right' else 0.2)
-    for (cx, cy, bgr, a, r) in [(sx, H * .45, (160, 46, 255), .17, .55), (sx, H * .05, (255, 108, 139), .16, .5), (W * .5, H * 1.05, (58, 143, 255), .20, .6)]:
+    sx = 0.8 if side == 'right' else 0.2
+    for (cx, cy, bgr, a, r) in [(W * sx, H * .15, (207, 188, 23), .16, .42), (W * (1 - sx), H * .36, (255, 107, 122), .20, .42), (W * .5, H * 1.12, (150, 34, 42), .75, .6)]:
         d = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / (max(W, H) * r)
-        k = (np.clip(1 - d, 0, 1) ** 2 * a)[..., None]
+        k = (np.clip(1 - d, 0, 1) * a)[..., None]
         img = img * (1 - k) + np.array(bgr, np.float32) * k
-    rng = np.random.default_rng(seed)
-    for _ in range(int(W * H / 13000)):
-        px, py = rng.integers(0, W), rng.integers(0, H)
-        img[py:py + 2, px:px + 2] = img[py:py + 2, px:px + 2] * .45 + 255 * .55
-    return img.astype(np.uint8)
+    img += np.random.default_rng(7).uniform(-.5, .5, (H, W, 1))  # dither: dark gradients band in H.264
+    return np.clip(img, 0, 255).astype(np.uint8)
 
 def rounded_mask(w, h, r):
     m = np.zeros((h, w), np.uint8)
@@ -136,13 +131,13 @@ def panel_rgba(img, r, shadow=True):
     return np.dstack([img, rounded_mask(w, h, r)])
 
 def drop_shadow(dst, x, y, w, h, r, blur=60, offset=26, strength=0.55):
-    """Soft night-tinted shadow under a card; computed at 1/4 resolution (it is a blur anyway)."""
+    """Soft black shadow under a card; computed at 1/4 resolution (it is a blur anyway)."""
     H, W = dst.shape[:2]; q = 4
     m = np.zeros((H // q, W // q), np.float32)
     cv2.rectangle(m, (int((x + r / 2) / q), int((y + offset) / q)), (int((x + w - r / 2) / q), int((y + h + offset) / q)), 1.0, -1)
     m = cv2.GaussianBlur(m, (0, 0), blur / 2 / q) * strength
     m = cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
-    shade = np.array([20, 4, 5], np.float32)  # deep night tint (BGR of #050414)
+    shade = np.array([6, 4, 4], np.float32)  # black (BGR of #040406)
     dst[:] = (dst * (1 - m) + shade * m).astype(np.uint8)
 
 # ---------------------------------------------------------------- treatments
@@ -180,11 +175,11 @@ def shake(seed, t, amp):
     return amp * f(0), amp * f(5)
 
 class ScreenTreatment:
-    """Screen recording / screenshot on the night stage: rounded panel, deep shadow, and a camera that
+    """Screen recording / screenshot on the studio stage: rounded panel, deep shadow, and a camera that
     springs between zoom targets. zooms: [{t, rect:[x,y,w,h] (0..1 of the source), hold?}]"""
     def __init__(self, W, H, spec):
         self.W, self.H, self.spec = W, H, spec
-        self.bg = night_sky(W, H, spec.get('side', 'right'))
+        self.bg = studio_stage(W, H, spec.get('side', 'right'))
         self.margin = spec.get('margin', 0.085)
         self.zooms = sorted(spec.get('zooms', []), key=lambda z: z['t'])
     def target(self, lt):
@@ -221,7 +216,7 @@ class ScreenTreatment:
 _BLUR = {}
 def card3d(img, W, H, lt, dur, spec, bg):
     """Apple-style 2.5D: the screenshot is a rounded card in 3D space; the camera pushes on Z while the card
-    turns a few degrees; the backdrop is the same image, blurred (depth of field) and darkened, or the night sky."""
+    turns a few degrees; the backdrop is the same image, blurred (depth of field) and darkened, or the studio stage."""
     k = ease_in_out(lt / max(dur, 1e-3))
     ry = math.radians(lerp(spec.get('rot_y', [-14, 6])[0], spec.get('rot_y', [-14, 6])[1], k))
     rx = math.radians(lerp(spec.get('rot_x', [8, 2])[0], spec.get('rot_x', [8, 2])[1], k))
@@ -247,7 +242,7 @@ def card3d(img, W, H, lt, dur, spec, bg):
             _BLUR.clear(); _BLUR[ck] = (b_.astype(np.float32) * 0.45 + np.array([42, 13, 14], np.float32) * 0.55).astype(np.uint8)
         back = _BLUR[ck].copy()
     else:
-        back = night_sky(W, H)
+        back = studio_stage(W, H)
     x0, y0 = int(proj[:, 0].min()), int(proj[:, 1].min())
     drop_shadow(back, x0, y0, int(proj[:, 0].max() - x0), int(proj[:, 1].max() - y0), r, blur=90, offset=40, strength=.6)
     # sheen: a soft diagonal highlight sweeping across once (sells the glass)
