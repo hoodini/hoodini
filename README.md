@@ -29,27 +29,27 @@ I'm Hoodini! Welcome to my GitHub profile.
 
 ### 🚀 Recent Activity
 
+- 📝 Pushed 0 commit(s) to [hoodini/hoodini](https://github.com/hoodini/hoodini) - Dec 23
+- 📝 Pushed 0 commit(s) to [hoodini/ai-agents-skills](https://github.com/hoodini/ai-agents-skills) - Dec 23
+- 📝 Pushed 0 commit(s) to [hoodini/logan-view](https://github.com/hoodini/logan-view) - Dec 23
 - 📝 Pushed 0 commit(s) to [hoodini/meal-halev](https://github.com/hoodini/meal-halev) - Dec 22
 - ✨ Created branch in [hoodini/logan-view](https://github.com/hoodini/logan-view) - Dec 23
-- 📝 Pushed 0 commit(s) to [hoodini/ai-agents-skills](https://github.com/hoodini/ai-agents-skills) - Dec 23
-- ✨ Created branch in [hoodini/meal-halev](https://github.com/hoodini/meal-halev) - Dec 22
-- 📝 Pushed 0 commit(s) to [hoodini/yuv-studio](https://github.com/hoodini/yuv-studio) - Dec 21
 
 
 
 ### ⭐ Featured Repositories
 
-- 🐍 **[logan-view](https://github.com/hoodini/logan-view)** - A macaw flies from Waikiki to Manhattan in one unbroken 30-second take. Procedural film in Python + Blender Cycles: no downloaded assets, no AI video. ⭐ 44
-- 💙 **[yuv-studio](https://github.com/hoodini/yuv-studio)** - The open-source video editor your AI agent can drive. Cut, caption (Hebrew + English), narrate and export in your browser, or let Claude, Codex or Cursor edit live over 51 MCP tools. Local, free, AGPL-3.0. ⭐ 87
+- 🐍 **[logan-view](https://github.com/hoodini/logan-view)** - A macaw flies from Waikiki to Manhattan in one unbroken 30-second take. Procedural film in Python + Blender Cycles: no downloaded assets, no AI video. ⭐ 53
+- 💛 **[3d-extracter](https://github.com/hoodini/3d-extracter)** - Chrome extension to extract and download GLB/GLTF 3D model files from websites ⭐ 73
+- 💙 **[yuv-studio](https://github.com/hoodini/yuv-studio)** - The open-source video editor your AI agent can drive. Cut, caption (Hebrew + English), narrate and export in your browser, or let Claude, Codex or Cursor edit live over 51 MCP tools. Local, free, AGPL-3.0. ⭐ 89
 - 🐍 **[ai-agents-skills](https://github.com/hoodini/ai-agents-skills)** - 🧠 AI Agent Skills Repository - A curated collection of specialized skills for AI coding agents (Claude Code, GitHub Copilot, Cursor, Windsurf). Created by Yuval Avidani using GitHub Copilot via VS Code Insiders. ⭐ 312
 - 📦 **[ori-kaduri](https://github.com/hoodini/ori-kaduri)** - Ori Kaduri: a 3D site for a round desk assistant concept, by Yuval Avidani (YUV.AI)
-- 📦 **[meal-halev](https://github.com/hoodini/meal-halev)** - Above the Heart: a 3D scroll story site for a concept pendant, by Yuval Avidani (YUV.AI)
 
 
 ---
 
 <div align="center">
-<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-24 00:12:27 UTC</code></sub>
+<sub>⚡ Auto-updated by GitHub Actions | Last sync: <code>2026-12-25 00:12:23 UTC</code></sub>
 </div>
 
 <!-- DYNAMIC_PROFILE_END -->
